@@ -240,8 +240,9 @@ class _HomePageState extends State<HomePage> {
       })}),
       if (links.isEmpty) Text("Belum ada config, import dulu"),
     ]),
+  ),
+  );                       
   }
-
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
