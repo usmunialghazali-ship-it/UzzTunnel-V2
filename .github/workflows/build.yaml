@@ -19,9 +19,9 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.35.7'
-                - name: Recreate Android folder
-        run: flutter create .
           channel: 'stable'
+      - name: Recreate Android folder
+        run: flutter create .
       - name: Install dependencies
         run: flutter pub get
       - name: Build APK
@@ -30,4 +30,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-release
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-release.apkconcurrency: 
