@@ -239,7 +239,7 @@ class _HomePageState extends State<HomePage> {
         ]), onTap: () async { if (isConnected) await v2ray.stopV2Ray(); setState(() { selected = i; isConnected = false; statusText = "VPN Terputus"; }); Navigator.pop(context); });
       });}),
       if (links.isEmpty) Text("Belum ada config, import dulu"),
-    ]),
+    ]),;})
   ),
   );                       
   }
