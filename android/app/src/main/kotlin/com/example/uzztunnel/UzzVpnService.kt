@@ -1,4 +1,4 @@
-/package com.example.uzztunnel
+package com.example.uzztunnel
 
 import android.app.Service
 import android.content.Intent
