@@ -216,7 +216,7 @@ class _HomePageState extends State<HomePage> {
     ));
   }
 
-}void showServers() {
+ void showServers() 
     showModalBottomSheet(context: context, builder: (c) => Container(padding: EdgeInsets.all(16), child: Column(mainAxisSize: MainAxisSize.min, children: [
       Text("Pilih Server (${links.length})", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       SizedBox(height: 10),
