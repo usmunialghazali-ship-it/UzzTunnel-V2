@@ -216,7 +216,7 @@ class _HomePageState extends State<HomePage> {
     ));
   }
 
-  void showServers() {
+}void showServers() {
     showModalBottomSheet(context: context, builder: (c) => Container(padding: EdgeInsets.all(16), child: Column(mainAxisSize: MainAxisSize.min, children: [
       Text("Pilih Server (${links.length})", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       SizedBox(height: 10),
@@ -243,7 +243,7 @@ class _HomePageState extends State<HomePage> {
   ),
   );                       
   }
-  Widget build(BuildContext context) {
+}Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, title: Row(children: [Icon(Icons.shield, color: Color(0xFF4CAF50)), SizedBox(width: 8), Text("UZZ TUNNEL", style: TextStyle(fontWeight: FontWeight.bold))]), actions: [Icon(Icons.settings), SizedBox(width: 16)]),
