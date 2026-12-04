@@ -41,6 +41,26 @@ class _HomePageState extends State<HomePage> {
   Timer? timer;
   Timer? trafficTimer;
 
+    static const platform = MethodChannel('uzztunnel/vpn');
+
+  Future<void> startVpn() async {
+    try {
+      await platform.invokeMethod('startVpn', {
+        'config': configs[selectedIndex].link,
+      });
+    } catch (e) {
+      print("Gagal start VPN: $e");
+    }
+  }
+
+  Future<void> stopVpn() async {
+    try {
+      await platform.invokeMethod('stopVpn');
+    } catch (e) {
+      print("Gagal stop VPN: $e");
+    }
+  }
+
   List<ConfigItem> configs = [
     ConfigItem(name: "MERY", link: "vmess:// eyJhZGRyZXNzIjoiMTk0LjE1OC4xNjcuNDgiLCJhaWQiOiIwIiwiaWQiOiJkZjk0NDVlNS02MjQwLTRhYmUtODU2ZS04OTNkYTIwYzI1OGEiLCJuZXQiOiJ3cyIsInBhdGgiOiIva2F5YSIsInBvcnQiOiI0NDMiLCJwcyI6Ik1FUlkiLCJzY3kiOiJhdXRvIiwic25pIjoiYW1kLmJpdC5seSIsInRscyI6IndzIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiJ9", ping: 0),
   ];
@@ -57,24 +77,34 @@ class _HomePageState extends State<HomePage> {
     return "${(kb / 1024).toStringAsFixed(1)} MB/s";
   }
 
-  void toggleConnect() {
-    setState(() => isConnected = !isConnected);
-    if (isConnected) {
-      timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        setState(() => seconds++);
-      });
-      trafficTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-        setState(() {
-          up += Random().nextInt(80) + 10;
-          down += Random().nextInt(500) + 100;
-        });
-      });
-    } else {
-      timer?.cancel();
-      trafficTimer?.cancel();
-      setState(() { seconds = 0; up = 0; down = 0; });
-    }
+  void toggleConnect() async {
+  setState(() => isConnected = !isConnected);
+  if (isConnected) {
+    await startVpn();
+    timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() => seconds++);
+    });
+  } else {
+    await stopVpn();
+    timer?.cancel();
+    trafficTimer?.cancel();
+    setState(() { seconds = 0; up = 0; down = 0; });
   }
+  }
+          void toggleConnect() async {
+  setState(() => isConnected = !isConnected);
+  if (isConnected) {
+    await startVpn();
+    timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() => seconds++);
+    });
+  } else {
+    await stopVpn();
+    timer?.cancel();
+    trafficTimer?.cancel();
+    setState(() { seconds = 0; up = 0; down = 0; });
+  }
+} // <- ini baris 93, berhenti di sini
 
   void showAddDialog() {
     final nameCtrl = TextEditingController();
