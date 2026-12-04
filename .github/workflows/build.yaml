@@ -26,4 +26,4 @@ jobs:
         run: flutter create . --platforms=android --project-name uzztunnel_v2
 
       - name: Build APK
-        run: flutter build apk --releaseconcurrency: 
+        run: flutter build apk --release
