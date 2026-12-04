@@ -25,7 +25,7 @@ class _HomePageState extends State<HomePage> {
   bool isConnected = false;
   bool isConnecting = false;
   bool _sengajaMati = false;
-  String statusText = "VPN Terputus";
+  String statusText = "VPN Terputus"
   List<String> links = [];
   int selected = 0;
   String pingText = "0 ms";
