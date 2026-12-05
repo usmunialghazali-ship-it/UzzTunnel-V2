@@ -209,23 +209,24 @@ Future<void> _loadConfigs() async {
     }
   });
 }
-  void refreshPing() async {
+void refreshPing() async {
   for (var c in configs) {
     final stopwatch = Stopwatch()..start();
     try {
-      // ambil host & port dari link config
-      final uri = Uri.parse(c.link);
-      final socket = await Socket.connect(uri.host, uri.port == -1 ? 443 : uri.port, timeout: Duration(seconds: 3));
-      socket.destroy();
+      final match = RegExp(r'@([^:/?#]+)').firstMatch(c.link);
+      final host = match?.group(1) ?? '';
+      if (host.isEmpty) throw Exception('no host');
+      await InternetAddress.lookup(host).timeout(Duration(seconds: 3));
       stopwatch.stop();
       c.ping = stopwatch.elapsedMilliseconds;
     } catch (_) {
-      c.ping = -1;
+      c.ping = 999;
     }
   }
   setState(() {});
   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Ping diperbarui")));
-  }
+}
+
 
   @override
   Widget build(BuildContext context) {
