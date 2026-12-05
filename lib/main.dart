@@ -89,41 +89,67 @@ class _HomePageState extends State<HomePage> {
     setState(() { seconds = 0; up = 0; down = 0; });
   }
   }
-          
-
-  void showAddDialog() {
-    final nameCtrl = TextEditingController();
-    final linkCtrl = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
-        title: const Text("Tambah Config", style: TextStyle(color: Colors.white)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(controller: nameCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(hintText: "Nama, contoh: MERY", hintStyle: TextStyle(color: Colors.grey))),
-            const SizedBox(height: 12),
-            TextField(controller: linkCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(hintText: "vmess:// / vless:// ...", hintStyle: TextStyle(color: Colors.grey))),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Batal")),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF7B2FF7)),
-            onPressed: () {
-              if (nameCtrl.text.isNotEmpty && linkCtrl.text.isNotEmpty) {
-                setState(() => configs.add(ConfigItem(name: nameCtrl.text, link: linkCtrl.text, ping: Random().nextInt(100) + 20)));
-                Navigator.pop(context);
-              }
-            },
-            child: const Text("Simpan"),
+           
+void showAddDialog() {
+  final linkCtrl = TextEditingController();
+  showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      backgroundColor: const Color(0xFF1A1A1A),
+      title: const Text("Import Config", style: TextStyle(color: Colors.white)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: linkCtrl,
+            maxLines: 5,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(
+              hintText: "Tempel vless:// / vmess:// / trojan://",
+              hintStyle: TextStyle(color: Colors.white54),
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () async {
+                final data = await Clipboard.getData(Clipboard.kTextPlain);
+                if (data?.text != null) linkCtrl.text = data!.text!;
+              },
+              child: const Text("Tempel dari Clipboard"),
+            ),
           ),
         ],
       ),
-    );
-  }
-
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text("Batal")),
+        ElevatedButton(
+          onPressed: () {
+            final link = linkCtrl.text.trim();
+            if (link.isNotEmpty) {
+              String name = "Config ${configs.length + 1}";
+              if (link.contains("#")) {
+                final n = Uri.decodeComponent(link.split("#").last);
+                if (n.isNotEmpty) name = n;
+              } else if (link.startsWith("vmess://")) {
+                try {
+                  final jsonStr = utf8.decode(base64.decode(base64.normalize(link.substring(8))));
+                  final ps = jsonDecode(jsonStr)["ps"];
+                  if (ps != null && ps.toString().isNotEmpty) name = ps.toString();
+                } catch (_) {}
+              }
+              setState(() => configs.add(ConfigItem(name: name, link: link)));
+              Navigator.pop(context);
+            }
+          },
+          child: const Text("Import"),
+        ),
+      ],
+    ),
+  );
+}
   void refreshPing() {
     setState(() {
       for (var c in configs) { c.ping = Random().nextInt(150) + 10; }
