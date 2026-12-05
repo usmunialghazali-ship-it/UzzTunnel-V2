@@ -38,26 +38,24 @@ class _HomePageState extends State<HomePage> {
   int down = 0;
   int seconds = 0;
   Timer? timer;
-  final v2ray = FlutterV2rayClient();
+final V2ray v2ray = V2ray(
+  onStatusChanged: (status) {
+    print('V2Ray status: ${status.state}');
+  },
+);
 
 Future<void> startVpn() async {
   if (configs.isEmpty) return;
   try {
-    await v2ray.initializeV2Ray(
-      notificationIconResourceType: "mipmap",
-      notificationIconResourceName: "ic_launcher",
-      notificationTitle: "UZZ TUNNEL",
-      notificationText: "Connected",
-      notificationId: 100,
-    );
-    await v2ray.startV2Ray(
-      remark: configs[selectedIndex].name,
-      config: configs[selectedIndex].link,
-      blockedApps: null,
-      bypassSubnets: null,
-      proxyOnly: false,
-    );
-    setState(() { isConnected = true; });
+    await v2ray.initialize();
+    final parser = V2ray.parseFromURL(configs[selectedIndex].link);
+    if (await v2ray.requestPermission()) {
+      await v2ray.startV2Ray(
+        config: parser.getFullConfiguration(),
+        proxyOnly: false,
+      );
+      setState(() { isConnected = true; });
+    }
   } catch (e) {
     print("Gagal start VPN: $e");
   }
@@ -71,8 +69,6 @@ Future<void> stopVpn() async {
     print("Gagal stop VPN: $e");
   }
 }
-  }
-
   List<ConfigItem> configs = [];
 
   String formatTime(int s) {
