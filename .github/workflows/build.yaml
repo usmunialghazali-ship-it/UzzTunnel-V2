@@ -27,7 +27,7 @@ jobs:
 
       - name: Add libbox dependency
         run: |
-          for f in android/app/build.gradle.kts example/android/app/build.gradle.kts; do if [ -f "$f" ]; then grep -q "libbox" "$f" || sed -i 's/dependencies {/dependencies {\n    implementation("io.nekohasekai:libbox:1.11.5")/' "$f"; fi; done
+                    for f in android/app/build.gradle.kts example/android/app/build.gradle.kts; do if [ -f "$f" ]; then grep -q "libbox" "$f" || echo 'dependencies { implementation("io.nekohasekai:libbox:1.11.5") }' >> "$f"; fi; done
           
       - name: Build APK
         run: flutter build apk --release
