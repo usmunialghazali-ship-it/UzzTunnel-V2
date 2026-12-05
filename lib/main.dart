@@ -41,15 +41,19 @@ class _HomePageState extends State<HomePage> {
   int seconds = 0;
   Timer? timer;
   List<ConfigItem> configs = [];
-final V2ray v2ray = V2ray(
-      onStatusChanged: (status) {
-      print('V2Ray status: ${status.state}');
+late final V2ray v2ray;
+    @override
+  void initState() {
+    super.initState();
+    v2ray = V2ray(onStatusChanged: (status) {
+      if (!mounted) return;
       setState(() {
-        up = status.upload;
-        down = status.download;
+        isConnected = status == V2rayStatus.connected;
       });
-    },
-);
+    });
+    _loadConfigs();
+    _restoreAndReconnect();
+  }
 
 Future<void> startVpn() async {
   if (configs.isEmpty) return;
