@@ -42,9 +42,13 @@ class _HomePageState extends State<HomePage> {
   Timer? timer;
   List<ConfigItem> configs = [];
 final V2ray v2ray = V2ray(
-  onStatusChanged: (status) {
-    print('V2Ray status: ${status.state}');
-  },
+      onStatusChanged: (status) {
+      print('V2Ray status: ${status.state}');
+      setState(() {
+        up = status.upload;
+        down = status.download;
+      });
+    },
 );
 
 Future<void> startVpn() async {
