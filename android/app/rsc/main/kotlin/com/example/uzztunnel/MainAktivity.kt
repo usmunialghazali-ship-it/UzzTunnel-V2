@@ -3,9 +3,11 @@ package com.example.uzztunnel
 import android.content.Intent
 import android.net.VpnService
 import android.os.ParcelFileDescriptor
+import android.util.Base64
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import org.json.JSONObject
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.InetSocketAddress
@@ -17,27 +19,25 @@ class MainActivity : FlutterActivity() {
     companion object {
         var upBytes = AtomicLong(0)
         var downBytes = AtomicLong(0)
-        var running = false
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vpn").setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "uzztunnel/vpn").setMethodCallHandler { call, result ->
             when (call.method) {
-                "start" -> {
-                    val server = call.argument<String>("server") ?: ""
-                    val port = call.argument<Int>("port") ?: 443
+                "startVpn" -> {
+                    val config = call.argument<String>("config") ?: ""
+                    val (server, port) = parseConfig(config)
+                    if (server.isEmpty()) { result.error("BAD_CONFIG", "Config tidak valid", null); return@setMethodCallHandler }
                     val intent = Intent(this, MyVpnService::class.java).apply {
                         putExtra("server", server)
                         putExtra("port", port)
                     }
                     startService(intent)
-                    running = true
                     result.success(null)
                 }
-                "stop" -> {
+                "stopVpn" -> {
                     stopService(Intent(this, MyVpnService::class.java))
-                    running = false
                     result.success(null)
                 }
                 "getTraffic" -> {
@@ -46,6 +46,27 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    // vmess://base64json | vless://uuid@host:port | trojan://pass@host:port
+    fun parseConfig(link: String): Pair<String, Int> {
+        return try {
+            when {
+                link.startsWith("vmess://") -> {
+                    val json = String(Base64.decode(link.removePrefix("vmess://"), Base64.DEFAULT))
+                    val o = JSONObject(json)
+                    Pair(o.optString("add"), o.optInt("port", 443))
+                }
+                link.startsWith("vless://") || link.startsWith("trojan://") -> {
+                    val after = link.substringAfter("://").substringBefore("?")
+                    val hostPort = after.substringAfter("@")
+                    val host = hostPort.substringBefore(":")
+                    val port = hostPort.substringAfter(":", "443").toIntOrNull() ?: 443
+                    Pair(host, port)
+                }
+                else -> Pair("", 443)
+            }
+        } catch (e: Exception) { Pair("", 443) }
     }
 }
 
