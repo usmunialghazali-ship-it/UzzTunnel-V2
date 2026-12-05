@@ -22,8 +22,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Fix Android Folder
-        run: flutter create . --platforms=android --project-name uzztunnel_v2
 
       - name: Build APK
         run: flutter build apk --release
