@@ -50,7 +50,7 @@ late final V2ray v2ray;
     v2ray = V2ray(onStatusChanged: (status) {
       if (!mounted) return;
       setState(() {
-isConnected = status.toString().toLowerCase().contains('connected') && !status.toString().toLowerCase().contains('disconnected');         
+isConnected = status == V2RayStatus.connected;       
       });
     });
     
@@ -68,7 +68,6 @@ Future<void> startVpn() async {
         proxyOnly: false,
         remark: 'Xray VPN',
       );
-      setState(() { isConnected = true; });
     }
   } catch (e) {
     print("Gagal start VPN: $e");
