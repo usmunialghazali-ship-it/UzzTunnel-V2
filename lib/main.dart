@@ -335,7 +335,7 @@ void refreshPing() async {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text("-- ms", style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
+                          Text(c.ping == null ? "-- ms" : "${c.ping} ms", style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
                           const SizedBox(width: 8),
                           GestureDetector(
                             onTap: () {
