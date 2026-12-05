@@ -208,11 +208,22 @@ Future<void> _loadConfigs() async {
     }
   });
 }
-  void refreshPing() {
-    setState(() {
-      for (var c in configs) { c.ping = Random().nextInt(150) + 10; }
-    });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Ping diperbarui")));
+  void refreshPing() async {
+  for (var c in configs) {
+    final stopwatch = Stopwatch()..start();
+    try {
+      // ambil host & port dari link config
+      final uri = Uri.parse(c.link);
+      final socket = await Socket.connect(uri.host, uri.port == -1 ? 443 : uri.port, timeout: Duration(seconds: 3));
+      socket.destroy();
+      stopwatch.stop();
+      c.ping = stopwatch.elapsedMilliseconds;
+    } catch (_) {
+      c.ping = -1;
+    }
+  }
+  setState(() {});
+  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Ping diperbarui")));
   }
 
   @override
