@@ -62,7 +62,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<ConfigItem> configs = [];
-  ];
 
   String formatTime(int s) {
     final h = (s ~/ 3600).toString().padLeft(2, '0');
