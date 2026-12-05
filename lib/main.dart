@@ -50,7 +50,7 @@ late final V2ray v2ray;
     v2ray = V2ray(onStatusChanged: (status) {
       if (!mounted) return;
       setState(() {
-isConnected = status == V2RayStatus.connected;       
+isConnected = status.state.toLowerCase() == 'connected';
       });
     });
     
