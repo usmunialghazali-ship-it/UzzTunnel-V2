@@ -5,7 +5,7 @@ import 'dart:math';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_v2ray_client_flutter.
+import 'package:flutter_v2ray_client/flutter_v2ray_client.dart';
 
 void main() {
   runApp(const UzzTunnelApp());
@@ -43,26 +43,39 @@ class _HomePageState extends State<HomePage> {
   int down = 0;
   int seconds = 0;
   Timer? timer;
-  Timer? trafficTimer;
+  final v2ray = FlutterV2rayClient();
 
-    static const platform = MethodChannel('uzztunnel/vpn');
-
-  Future<void> startVpn() async {
-    try {
-      await platform.invokeMethod('startVpn', {
-        'config': configs[selectedIndex].link,
-      });
-    } catch (e) {
-      print("Gagal start VPN: $e");
-    }
+Future<void> startVpn() async {
+  if (configs.isEmpty) return;
+  try {
+    await v2ray.initializeV2Ray(
+      notificationIconResourceType: "mipmap",
+      notificationIconResourceName: "ic_launcher",
+      notificationTitle: "UZZ TUNNEL",
+      notificationText: "Connected",
+      notificationId: 100,
+    );
+    await v2ray.startV2Ray(
+      remark: configs[selectedIndex].name,
+      config: configs[selectedIndex].link,
+      blockedApps: null,
+      bypassSubnets: null,
+      proxyOnly: false,
+    );
+    setState(() { isConnected = true; });
+  } catch (e) {
+    print("Gagal start VPN: $e");
   }
+}
 
-  Future<void> stopVpn() async {
-    try {
-      await platform.invokeMethod('stopVpn');
-    } catch (e) {
-      print("Gagal stop VPN: $e");
-    }
+Future<void> stopVpn() async {
+  try {
+    await v2ray.stopV2Ray();
+    setState(() { isConnected = false; });
+  } catch (e) {
+    print("Gagal stop VPN: $e");
+  }
+}
   }
 
   List<ConfigItem> configs = [];
