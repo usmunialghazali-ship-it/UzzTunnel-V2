@@ -91,20 +91,7 @@ class _HomePageState extends State<HomePage> {
     setState(() { seconds = 0; up = 0; down = 0; });
   }
   }
-          void toggleConnect() async {
-  setState(() => isConnected = !isConnected);
-  if (isConnected) {
-    await startVpn();
-    timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() => seconds++);
-    });
-  } else {
-    await stopVpn();
-    timer?.cancel();
-    trafficTimer?.cancel();
-    setState(() { seconds = 0; up = 0; down = 0; });
-  }
-} // <- ini baris 93, berhenti di sini
+          
 
   void showAddDialog() {
     final nameCtrl = TextEditingController();
