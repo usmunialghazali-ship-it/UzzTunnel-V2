@@ -61,8 +61,7 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  List<ConfigItem> configs = [
-    ConfigItem(name: "MERY", link: "vmess:// eyJhZGRyZXNzIjoiMTk0LjE1OC4xNjcuNDgiLCJhaWQiOiIwIiwiaWQiOiJkZjk0NDVlNS02MjQwLTRhYmUtODU2ZS04OTNkYTIwYzI1OGEiLCJuZXQiOiJ3cyIsInBhdGgiOiIva2F5YSIsInBvcnQiOiI0NDMiLCJwcyI6Ik1FUlkiLCJzY3kiOiJhdXRvIiwic25pIjoiYW1kLmJpdC5seSIsInRscyI6IndzIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiJ9", ping: 0),
+  List<ConfigItem> configs = [];
   ];
 
   String formatTime(int s) {
