@@ -52,7 +52,7 @@ late final V2ray v2ray;
       });
     });
     _loadConfigs();
-    _restoreAndReconnect();
+    
   }
 
 Future<void> startVpn() async {
