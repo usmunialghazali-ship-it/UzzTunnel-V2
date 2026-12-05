@@ -39,5 +39,5 @@ flutter {
 }
 
 dependencies {
-    implementation("io.nekohasekai:libbox:1.11.5")
+    implementation("io.nekohasekai:libbox:1.12.4")
 }
