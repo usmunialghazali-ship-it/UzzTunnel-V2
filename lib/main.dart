@@ -70,7 +70,6 @@ Future<void> stopVpn() async {
     print("Gagal stop VPN: $e");
   }
 }
-  List<ConfigItem> configs = [];
 
   String formatTime(int s) {
     final h = (s ~/ 3600).toString().padLeft(2, '0');
