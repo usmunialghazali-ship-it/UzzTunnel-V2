@@ -51,7 +51,7 @@ late final V2ray v2ray;
         isConnected = status == V2rayStatus.connected;
       });
     });
-    _loadConfigs();
+    
     
   }
 
