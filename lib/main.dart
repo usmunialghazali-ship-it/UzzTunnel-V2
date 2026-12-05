@@ -48,7 +48,7 @@ late final V2ray v2ray;
     v2ray = V2ray(onStatusChanged: (status) {
       if (!mounted) return;
       setState(() {
-        isConnected = status == V2rayStatus.connected;
+isConnected = status.toString().toLowerCase().contains('connected') && !status.toString().toLowerCase().contains('disconnected');         
       });
     });
     
