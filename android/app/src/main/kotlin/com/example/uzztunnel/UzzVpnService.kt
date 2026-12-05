@@ -37,8 +37,6 @@ class UzzVpnService : VpnService() {
                         pfd = b.establish()
                         return pfd!!.detachFd()
                     }
-                    override fun usePlatformAutoDetect(): Boolean = true
-                    override fun usePlatformInterface(): Boolean = true
                 }
                 libboxService = Libbox.newService(opts)
                 libboxService?.start()
