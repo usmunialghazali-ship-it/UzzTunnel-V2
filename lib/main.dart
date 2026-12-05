@@ -56,6 +56,7 @@ Future<void> startVpn() async {
       await v2ray.startV2Ray(
         config: parser.getFullConfiguration(),
         proxyOnly: false,
+        remark: 'Xray VPN',
       );
       setState(() { isConnected = true; });
     }
@@ -96,7 +97,7 @@ Future<void> stopVpn() async {
   } else {
     await stopVpn();
     timer?.cancel();
-    trafficTimer?.cancel();
+    
     setState(() { seconds = 0; up = 0; down = 0; });
   }
   }
