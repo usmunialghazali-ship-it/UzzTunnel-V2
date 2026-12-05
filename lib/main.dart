@@ -40,7 +40,8 @@ class _HomePageState extends State<HomePage> {
   int up = 0;
   int down = 0;
   int seconds = 0;
-  Timer? timer;
+int ping = 0;
+Timer? timer;
   List<ConfigItem> configs = [];
 late final V2ray v2ray;
     @override
@@ -48,16 +49,30 @@ late final V2ray v2ray;
     super.initState();
         _loadConfigs();
     v2ray = V2ray(onStatusChanged: (status) {
-      if (!mounted) return;
-      setState(() {
-final s = status.state.toLowerCase();
-if (s == 'connected') {
-  isConnected = true;
-} else if (s == 'disconnected') {
-  isConnected = false;
-}
+  if (!mounted) return;
+  setState(() {
+    final s = status.state.toLowerCase();
+    if (s == 'connected') {
+      isConnected = true;
+      timer?.cancel();
+      timer = Timer.periodic(Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        setState(() {
+          seconds++;
+        });
       });
-    });
+    } else if (s == 'disconnected') {
+      isConnected = false;
+      timer?.cancel();
+      up = 0;
+      down = 0;
+      seconds = 0;
+      ping = 0;
+    }
+    up = status.uploadSpeed;
+    down = status.downloadSpeed;
+  });
+});
     
     
   }
