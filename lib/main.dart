@@ -38,6 +38,7 @@ class _HomePageState extends State<HomePage> {
   int down = 0;
   int seconds = 0;
   Timer? timer;
+  List<ConfigItem> configs = [];
 final V2ray v2ray = V2ray(
   onStatusChanged: (status) {
     print('V2Ray status: ${status.state}');
