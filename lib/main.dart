@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_v2ray_client/flutter_v2ray.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   runApp(const UzzTunnelApp());
 }
@@ -45,6 +46,7 @@ late final V2ray v2ray;
     @override
   void initState() {
     super.initState();
+        _loadConfigs();
     v2ray = V2ray(onStatusChanged: (status) {
       if (!mounted) return;
       setState(() {
@@ -161,6 +163,7 @@ void showAddDialog() {
                 } catch (_) {}
               }
               setState(() => configs.add(ConfigItem(name: name, link: link)));
+              _saveConfigs();
               Navigator.pop(context);
             }
           },
@@ -169,6 +172,22 @@ void showAddDialog() {
       ],
     ),
   );
+}
+  Future<void> _saveConfigs() async {
+  final prefs = await SharedPreferences.getInstance();
+  final data = configs.map((e) => e.link).toList();
+  await prefs.setStringList('saved_configs', data);
+}
+
+Future<void> _loadConfigs() async {
+  final prefs = await SharedPreferences.getInstance();
+  final saved = prefs.getStringList('saved_configs') ?? [];
+  if (saved.isEmpty) return;
+  setState(() {
+    for (var link in saved) {
+      configs.add(ConfigItem(name: 'Imported', link: link));
+    }
+  });
 }
   void refreshPing() {
     setState(() {
