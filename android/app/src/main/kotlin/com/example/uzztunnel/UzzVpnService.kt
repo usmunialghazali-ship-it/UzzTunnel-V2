@@ -6,12 +6,23 @@ import android.app.NotificationManager
 import android.content.Intent
 import android.net.VpnService
 import android.os.ParcelFileDescriptor
-import io.nekohasekai.libbox.*
+import io.nekohasekai.libbox.CommandServer
+import io.nekohasekai.libbox.CommandServerHandler
+import io.nekohasekai.libbox.InterfaceUpdateListener
+import io.nekohasekai.libbox.Libbox
+import io.nekohasekai.libbox.LocalDNSTransport
+import io.nekohasekai.libbox.NetworkInterfaceIterator
+import io.nekohasekai.libbox.PlatformInterface
+import io.nekohasekai.libbox.SetupOptions
+import io.nekohasekai.libbox.SystemProxyStatus
+import io.nekohasekai.libbox.TunOptions
+import io.nekohasekai.libbox.WIFIState
+import io.nekohasekai.libbox.ConnectionOwner
 
 class UzzVpnService : VpnService() {
 
     private var tunFd: ParcelFileDescriptor? = null
-    private var boxService: Service? = null
+    private var commandServer: CommandServer? = null
 
     private val platformInterface = object : PlatformInterface {
         override fun localDNSTransport(): LocalDNSTransport? = null
@@ -40,22 +51,27 @@ class UzzVpnService : VpnService() {
         override fun systemProxyStatus(): SystemProxyStatus? = null
     }
 
+    private val commandHandler = object : CommandServerHandler {
+        override fun serviceReload() {}
+        override fun postServiceClose() {}
+        override fun getSystemProxyStatus(): SystemProxyStatus? = null
+        override fun setSystemProxyEnabled(isEnabled: Boolean) {}
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(1, makeNotification())
         Thread {
             try {
                 val setup = SetupOptions()
-                setup.basePath = filesDir.absolutePath
-                setup.workingPath = filesDir.absolutePath
-                setup.tempPath = cacheDir.absolutePath
+                setup.setBasePath(filesDir.absolutePath)
+                setup.setWorkingPath(filesDir.absolutePath)
+                setup.setTempPath(cacheDir.absolutePath)
                 Libbox.setup(setup)
 
                 val config = intent?.getStringExtra("config") ?: return@Thread
-                val opts = ServiceOptions()
-                opts.config = config
-                opts.platformInterface = platformInterface
-                boxService = Libbox.newService(opts)
-                boxService?.start()
+                commandServer = Libbox.newCommandServer(commandHandler, platformInterface)
+                commandServer?.start()
+                commandServer?.startOrReloadService(config, null)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -64,7 +80,8 @@ class UzzVpnService : VpnService() {
     }
 
     override fun onDestroy() {
-        try { boxService?.close() } catch (_: Exception) {}
+        try { commandServer?.closeService() } catch (_: Exception) {}
+        try { commandServer?.close() } catch (_: Exception) {}
         try { tunFd?.close() } catch (_: Exception) {}
         super.onDestroy()
     }
