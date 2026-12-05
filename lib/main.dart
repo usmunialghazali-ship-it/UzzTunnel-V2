@@ -244,7 +244,7 @@ void refreshPing() async {
                 children: [
                   const Text("UZZ TUNNEL", style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
                   InkWell(
-                    onTap: refreshPing,
+                    onTap: () { isRefreshing = false; refreshPing(); },
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(color: const Color(0xFF1A1A1A), borderRadius: BorderRadius.circular(8)),
