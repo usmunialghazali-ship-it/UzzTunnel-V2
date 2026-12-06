@@ -23,10 +23,12 @@ jobs:
           rm -f build.gradle settings.gradle
           cp lib/main.dart /tmp/main.dart.bak
           cp pubspec.yaml /tmp/pubspec.yaml.bak
-          flutter create . --project-name uzz_tunnel --overwrite
-          bash setup_widget.sh        
+          flutter create . --project-name uzz_tunnel --org com.example --platforms=android
           cp /tmp/main.dart.bak lib/main.dart
           cp /tmp/pubspec.yaml.bak pubspec.yaml
+          mkdir -p android/app/src/main/kotlin/com/example/uzz_tunnel
+          printf 'package com.example.uzz_tunnel\nimport android.appwidget.AppWidgetProvider\nclass UzzWidgetProvider : AppWidgetProvider()\n' > android/app/src/main/kotlin/com/example/uzz_tunnel/UzzWidgetProvider.kt
+          python3 -c "p='android/app/src/main/AndroidManifest.xml'; s=open(p).read(); r='<receiver android:name=\".UzzWidgetProvider\" android:exported=\"false\"><intent-filter><action android:name=\"android.appwidget.action.APPWIDGET_UPDATE\" /></intent-filter></receiver>'; open(p,'w').write(s.replace('</application>', r+'</application>') if '.UzzWidgetProvider' not in s else s)"
           flutter pub get
           flutter pub run flutter_launcher_icons
           flutter build apk --release --split-per-abi
@@ -34,4 +36,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: uzz-tunnel-apk
-          path: build/app/outputs/flutter-apk/app-*-release.apkconcurrency: 
+          path: build/app/outputs/flutter-apk/app-release.apkconcurrency: 
