@@ -31,7 +31,6 @@ jobs:
           echo "import android.appwidget.AppWidgetProvider" >> android/app/src/main/kotlin/com/example/uzz_tunnel/UzzWidgetProvider.kt
           echo "class UzzWidgetProvider : AppWidgetProvider()" >> android/app/src/main/kotlin/com/example/uzz_tunnel/UzzWidgetProvider.kt
           flutter pub get
-          flutter pub run flutter_launcher_icons
           flutter build apk --release --split-per-abi
       - name: Upload APK
         uses: actions/upload-artifact@v4
