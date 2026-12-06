@@ -1,45 +1,37 @@
-name: Build APK
-
+name: Build UZZ TUNNEL APK
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
-concurrency:
-  group: build-apk
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java 17
+      - uses: actions/checkout@v4
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '17'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Flutter Pub Get
-        run: flutter pub get
-
-      - name: Generate missing Android folder
-        run: flutter create . --platforms=android
-
-      - name: Build APK Release
-        run: flutter build apk --release
-
+      - name: Install Flutter
+        run: |
+          git clone --branch 3.35.7 --depth 1 https://github.com/flutter/flutter.git
+          echo "$GITHUB_WORKSPACE/flutter/bin" >> $GITHUB_PATH
+      - name: Build APK
+        run: |
+          flutter --version
+          rm -f build.gradle settings.gradle
+          cp lib/main.dart /tmp/main.dart.bak
+          cp pubspec.yaml /tmp/pubspec.yaml.bak
+          flutter create . --project-name uzz_tunnel --overwrite
+          bash setup_widget.sh        
+          cp /tmp/main.dart.bak lib/main.dart
+          cp /tmp/pubspec.yaml.bak pubspec.yaml
+          flutter pub get
+          flutter pub run flutter_launcher_icons
+          flutter build apk --release --split-per-abi
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: UzzTunnel-V2-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
-
+          name: uzz-tunnel-apk
+          path: build/app/outputs/flutter-apk/app-*-release.apkconcurrency: 
