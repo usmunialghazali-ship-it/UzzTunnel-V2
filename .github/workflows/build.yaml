@@ -38,4 +38,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: UzzTunnel-V2-APK
-          path: build/app/outputs/flutter-apk/app-release.apkconcurrency: 
+          path: build/app/outputs/flutter-apk/app-release.apk
+
