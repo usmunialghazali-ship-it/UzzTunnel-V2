@@ -246,6 +246,15 @@ void refreshPing() async {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ping diperbarui')));
 }
 
+  Widget _stat(String label, String value) {
+  return Column(
+    children: [
+      Text(label, style: TextStyle(color: Colors.white70, fontSize: 11)),
+      SizedBox(height: 4),
+      Text(value, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+    ],
+  );
+  }
   @override
   Widget build(BuildContext context) {
     final selected = configs.isNotEmpty ? configs[selectedIndex] : null;
