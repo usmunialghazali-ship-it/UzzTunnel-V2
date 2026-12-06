@@ -153,6 +153,9 @@ if (!granted) {
     await HomeWidget.saveWidgetData<String>('status', 'Terhubung');
 await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidgetProvider', qualifiedAndroidName: 'com.example.uzz_tunnel.UzzWidgetProvider');
   } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(content: Text('GAGAL: $e')),
+);
     timer?.cancel();
     timer = null;
     try { await v2ray.stopV2Ray(); } catch (_) {}
