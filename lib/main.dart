@@ -74,7 +74,30 @@ late final V2ray v2ray;
     down = status.downloadSpeed;
   });
 });
-    
+  Future<void> _loadConfigs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final jsonString = prefs.getString('configs');
+    if (jsonString == null) return;
+    final List decoded = jsonDecode(jsonString);
+    if (!mounted) return;
+    setState(() {
+      configs = decoded
+          .map((e) => ConfigItem(
+                name: e['name'],
+                link: e['link'],
+                ping: e['ping'] ?? 0,
+              ))
+          .toList();
+    });
+  }
+
+  Future<void> _saveConfigs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = configs
+        .map((c) => {'name': c.name, 'link': c.link, 'ping': c.ping})
+        .toList();
+    await prefs.setString('configs', jsonEncode(list));
+  }    
   
 
 Future<void> startVpn() async {
