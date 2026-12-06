@@ -192,17 +192,7 @@ void showAddDialog() {
                 } catch (_) {}
               }
               setState(() => configs.add(ConfigItem(name: name, link: link)));
-              _saveConfigs();
-              Navigator.pop(context);
-            }
-          },
-          child: const Text("Import"),
-        ),
-      ],
-    ),
-  );
-}
-    Future<void> _SaveConfigs() async {
+              // _saveConfigs();
   final prefs = await SharedPreferences.getInstance();
   await prefs.setStringList(
     'saved_configs',
