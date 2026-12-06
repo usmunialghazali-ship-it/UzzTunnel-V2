@@ -136,6 +136,11 @@ _isManualStop = false;
         time = '${d.inHours.toString().padLeft(2, '0')}:${(d.inMinutes % 60).toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
       });
     });
+    final granted = await v2ray.requestPermission();
+if (!granted) {
+  setState(() { connecting = false; status = 'Izin VPN Ditolak'; });
+  return;
+}
     await v2ray.startV2Ray(
   remark: parser.remark,
   config: parser.getFullConfiguration(),
