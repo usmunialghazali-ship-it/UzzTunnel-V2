@@ -40,6 +40,7 @@ class ConfigItem {
       ping: json['ping'] ?? 0,
     );
   }
+  }
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
