@@ -1,154 +1,227 @@
-Future<void> _toggleVpn() async {
-  if (isConnected) {
-    await _stopVpn();
-  } else {
-    await _startVpn();
-  }
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_v2ray_client/flutter_v2ray.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:home_widget/home_widget.dart';
+void main() => runApp(const MaterialApp(home: Home(), debugShowCheckedModeBanner: false));
+
+class Home extends StatefulWidget {
+  const Home({super.key});
+  @override State<Home> createState() => _HomeState();
 }
 
-Future<void> _startVpn() async {
-  if (selectedConfig == null) {
+class _HomeState extends State<Home> {
+  late V2ray v2ray;
+  List<String> servers = [];
+  int selected = 0;
+  bool connected = false;
+  bool connecting = false;
+  bool _isManualStop = false;
+  String status = 'Ready';
+  String up = '0 B/s', down = '0 B/s', time = '00:00:00';
+  Map<String, String> pings = {};
+  Timer? timer;
+  DateTime? startTime;
+
+  @override
+  void initState() {
+    super.initState();
+    v2ray = V2ray(onStatusChanged: (s) {
+      if (!mounted) return;
+      if (_isManualStop) {
+  if (s.state.toLowerCase() == 'connected') {
+    v2ray.stopV2Ray();
+  }
+  return;
+      }
+      if (s.state.toLowerCase() == 'connecting') return;
+      setState(() {
+        // state: connected / disconnected
+        connected = s.state.toLowerCase() == 'connected';
+        if (connected) {
+  connecting = false;
+  status = 'Connected';
+  HomeWidget.saveWidgetData<String>('status', 'Connected').then((_) {
+    HomeWidget.updateWidget(
+      name: 'UzzWidgetProvider',
+      androidName: 'com.example.uzz_tunnel.UzzWidgetProvider'
+    );
+  });
+        }
+        if (s.state.toLowerCase() == 'disconnected') { status = 'Ready'; up = '0 B/s'; down = '0 B/s'; time = '00:00:00'; timer?.cancel(); }
+        up = '${s.uploadSpeed}';
+        down = '${s.downloadSpeed}';
+      });
+    });
+    _init();
+  }
+
+  Future<void> _init() async {
+    await v2ray.initialize();
+    final p = await SharedPreferences.getInstance();
+    setState(() {
+      servers = p.getStringList('servers') ?? [];
+      selected = p.getInt('selected') ?? 0;
+    });
+  }
+
+  Future<void> _save() async {
+    final p = await SharedPreferences.getInstance();
+    p.setStringList('servers', servers);
+    p.setInt('selected', selected);
+  }
+
+  String nameOf(String link) {
+    try { return V2ray.parseFromURL(link).remark; } catch (_) { return 'Server'; }
+  }
+
+  Future<void> toggle() async {
+  if (connecting) {
+    _isManualStop = true;
+    try { await v2ray.stopV2Ray(); } catch (_) {}
+    timer?.cancel();
+    timer = null;
+    setState(() {
+      connecting = false;
+      connected = false;
+      status = 'Ready';
+      time = '00:00:00';
+      up = '0 B/s';
+      down = '0 B/s';
+    });
+    await HomeWidget.saveWidgetData<String>('status', 'Terputus');
+await HomeWidget.updateWidget(
+  name: 'UzzWidgetProvider',
+  androidName: 'com.example.uzz_tunnel.UzzWidgetProvider'
+);
+    return;
+  }
+  if (servers.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Pilih config dulu')),
+      const SnackBar(content: Text('Add server dulu')),
     );
     return;
   }
-
-  setState(() {
-    isConnecting = true;
-  });
-
-  try {
-    // Panggil core V2Ray kamu di sini
-    // Contoh kalo pake flutter_v2ray:
-    // await V2Ray.start(...)
-
-    // JANGAN set isConnected = true di sini kalo belum yakin jalan
-    // Untuk tes dulu, kita anggap gagal kalo core ga ngembaliin sukses
-    // Ganti bagian bawah ini dengan pemanggilan plugin kamu
-
+  if (connected) {
+    _isManualStop = true;
+    try { await v2ray.stopV2Ray(); } catch (_) {}
+    timer?.cancel();
+    timer = null;
     setState(() {
-      isConnected = true;
-      isConnecting = false;
+      connected = false;
+      connecting = false;
+      status = 'Ready';
+      time = '00:00:00';
+      up = '0 B/s';
+      down = '0 B/s';
     });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('VPN Tersambung - Cek Internet')),
-    );
+    await HomeWidget.saveWidgetData<String>('status', 'Terputus');
+await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'com.example.uzz_android_app.UzzWidgetProvider');
+    return;
+  }
+_isManualStop = false;
+  setState(() { connecting = true; status = 'Connecting...'; });
+  try {
+    final parser = V2ray.parseFromURL(servers[selected]);
+    if (!await v2ray.requestPermission()) {
+      setState(() { connecting = false; status = 'Ready'; });
+      return;
+    }
+    startTime = DateTime.now();
+    timer?.cancel();
+    timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final d = DateTime.now().difference(startTime!);
+      setState(() {
+        time = '${d.inHours.toString().padLeft(2, '0')}:${(d.inMinutes % 60).toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+      });
+    });
+    await v2ray.startV2Ray(
+  remark: parser.remark,
+  config: parser.getFullConfiguration(),
+);
+    setState(() {
+      connecting = false;
+      connected = true;
+      status = 'Connected';
+    });
+    await HomeWidget.saveWidgetData<String>('status', 'Terhubung');
+await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidgetProvider', qualifiedAndroidName: 'com.example.uzz_tunnel.UzzWidgetProvider');
   } catch (e) {
-    setState(() {
-      isConnected = false;
-      isConnecting = false;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Gagal connect: $e')),
+    timer?.cancel();
+    timer = null;
+    try { await v2ray.stopV2Ray(); } catch (_) {}
+    setState(() { connecting = false; connected = false; status = 'Ready'; });
+  }
+    await HomeWidget.saveWidgetData<String>('status', 'Terputus');
+await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidgetProvider');
+  }
+  void addServer() {
+    final c = TextEditingController();
+    showDialog(context: context, builder: (_) => AlertDialog(
+      title: const Text('Add Server'),
+      content: TextField(controller: c, maxLines: 4, decoration: const InputDecoration(hintText: 'Paste vmess:// / vless:// ...')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+        ElevatedButton(onPressed: () {
+          if (c.text.trim().isNotEmpty) { setState(() { servers.add(c.text.trim()); }); _save(); }
+          Navigator.pop(context);
+        }, child: const Text('Add')),
+      ],
+    ));
+  }
+
+  Future<void> pingAll() async {
+    for (var link in servers) {
+      try {
+        final cfg = V2ray.parseFromURL(link).getFullConfiguration();
+        final ms = await v2ray.getServerDelay(config: cfg);
+        setState(() { pings[link] = '$ms ms'; });
+      } catch (_) { setState(() { pings[link] = 'fail'; }); }
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF121212),
+      appBar: AppBar(backgroundColor: const Color(0xFF121212), title: const Text('UZZ TUNNEL', style: TextStyle(color: Colors.white)),
+        actions: [IconButton(onPressed: pingAll, icon: const Icon(Icons.refresh, color: Colors.white))]),
+      body: Column(children: [
+        Container(margin: const EdgeInsets.all(16), padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: const Color(0xFF1E1E1E), borderRadius: BorderRadius.circular(16)),
+          child: Column(children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text(connected ? 'Connected' : connecting ? 'Connecting...' : 'Ready', style: TextStyle(color: connected ? Colors.green : Colors.red, fontSize: 20, fontWeight: FontWeight.bold)),
+GestureDetector(
+onTap: toggle,
+child: Container(
+width: 72, height: 72,
+decoration: BoxDecoration(shape: BoxShape.circle, color: connected ? Colors.green : Colors.grey[800], border: Border.all(color: Colors.white24)),
+child: Icon(connecting ? Icons.hourglass_top : Icons.power_settings_new, color: Colors.white, size: 32),
+),
+),
+]),
+            const SizedBox(height: 12),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+              _stat('UP', up), _stat('DOWN', down), _stat('TIME', time),
+            ]),
+            const SizedBox(height: 8),
+            Text(servers.isEmpty ? 'Belum ada server' : nameOf(servers[selected]), style: const TextStyle(color: Colors.white70)),
+          ])),
+        Expanded(child: ListView.builder(itemCount: servers.length, itemBuilder: (_, i) => ListTile(
+          onTap: () => setState(() => selected = i),
+          leading: Icon(selected == i ? Icons.radio_button_checked : Icons.radio_button_off, color: Colors.green),
+          title: Text(nameOf(servers[i]), style: const TextStyle(color: Colors.white)),
+          subtitle: Text(servers[i].length > 40 ? '${servers[i].substring(0, 40)}...' : servers[i], style: const TextStyle(color: Colors.white54, fontSize: 11)),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(pings[servers[i]] ?? '-- ms', style: const TextStyle(color: Colors.white70)),
+            IconButton(onPressed: () { setState(() { servers.removeAt(i); }); _save(); }, icon: const Icon(Icons.delete, color: Colors.red)),
+          ]),
+        ))),
+      ]),
+      floatingActionButton: FloatingActionButton(onPressed: addServer, backgroundColor: Colors.deepPurple, child: const Icon(Icons.add, color:Colors.white,size: 32)),
     );
   }
-}
 
-Future<void> _stopVpn() async {
-  try {
-    // Panggil stop core kamu di sini
-    // Contoh: await V2Ray.stop();
-  } catch (_) {}
-  setState(() {
-    isConnected = false;
-    isConnecting = false;
-  });
-}               const SizedBox(width: 8),
-                              Text(isConnected ? "Connected" : "Disconnected", style: TextStyle(color: isConnected ? Colors.green : Colors.grey, fontSize: 20, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text(selected?.name ?? "-", style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 4),
-                          const Text("No internet connection", style: TextStyle(color: Colors.grey, fontSize: 13)),
-                        ],
-                      ),
-                      GestureDetector(
-                        onTap: toggleConnect,
-                        child: Container(
-                          width: 72, height: 72,
-                          decoration: BoxDecoration(color: isConnected ? Colors.green : const Color(0xFF2A2A2A), shape: BoxShape.circle),
-                          child: const Icon(Icons.power_settings_new, color: Colors.white, size: 36),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  const Divider(color: Color(0xFF2A2A2A), height: 1),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _stat("UP", isConnected ? formatSpeed(up) : "0 KB/s"),
-                      _stat("DOWN", isConnected ? formatSpeed(down) : "0 KB/s"),
-                      _stat("TIME", formatTime(seconds)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            // LIST
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: configs.length,
-                itemBuilder: (context, i) {
-                  final c = configs[i];
-                  final isSel = i == selectedIndex;
-                  return GestureDetector(
-                    onTap: () => setState(() => selectedIndex = i),
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF151515),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: isSel ? Colors.green.withOpacity(0.6) : Colors.transparent, width: 1),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF2A2A2A), borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.public, color: Colors.white, size: 22)),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(c.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(c.ping == null ? "-- ms" : "${c.ping} ms", style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                configs.removeAt(i);
-                                if (selectedIndex >= configs.length) selectedIndex = 0;
-                              });
-                            },
-                            child: Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: Colors.red.withOpacity(0.15), borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.delete, color: Colors.red, size: 20)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: showAddDialog,
-        backgroundColor: const Color(0xFF7B2FF7),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        child: const Icon(Icons.add, color: Colors.white, size: 30),
-      ),
-    );
-  }
+  Widget _stat(String l, String v) => Column(children: [Text(l, style: const TextStyle(color: Colors.white54)), Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))]);
 }
-  
-
