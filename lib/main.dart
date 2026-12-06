@@ -210,13 +210,32 @@ Future<void> _loadConfigs() async {
   });
 }
 void refreshPing() async {
+void refreshPing() async {
   for (var c in configs) {
     final stopwatch = Stopwatch()..start();
     try {
-      final match = RegExp(r'@([^:/?#]+)').firstMatch(c.link);
-      final host = match?.group(1) ?? '';
+      String host = '';
+      int port = 443;
+      if (c.link.startsWith('vmess://')) {
+        final b64 = c.link.substring(8);
+        final norm = b64.padRight((b64.length + 3) ~/ 4 * 4, '=');
+        final jsonStr = utf8.decode(base64Decode(norm));
+        final j = jsonDecode(jsonStr);
+        host = j['add'] ?? '';
+        port = int.tryParse('${j['port']}') ?? 443;
+      } else {
+        final uri = Uri.tryParse(c.link);
+        if (uri != null && uri.host.isNotEmpty) {
+          host = uri.host;
+          port = uri.hasPort ? uri.port : 443;
+        } else {
+          final match = RegExp(r'@([^:/#]+)').firstMatch(c.link);
+          host = match?.group(1) ?? '';
+        }
+      }
       if (host.isEmpty) throw Exception('no host');
-      await InternetAddress.lookup(host).timeout(Duration(seconds: 3));
+      final socket = await Socket.connect(host, port, timeout: Duration(seconds: 3));
+      socket.destroy();
       stopwatch.stop();
       c.ping = stopwatch.elapsedMilliseconds;
     } catch (_) {
@@ -224,9 +243,8 @@ void refreshPing() async {
     }
   }
   setState(() {});
-  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Ping diperbarui")));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ping diperbarui')));
 }
-
 
   @override
   Widget build(BuildContext context) {
