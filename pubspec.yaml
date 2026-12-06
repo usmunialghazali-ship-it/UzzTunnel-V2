@@ -1,28 +1,29 @@
 name: uzz_tunnel
-description: UzzTunnel - Xray VPN Tunnel
+description: UZZ TUNNEL - VPN Tunnel App
 publish_to: 'none'
-version: 2.0.0+1
+version: 1.0.0+1
 
 environment:
-  sdk: '>=3.2.0 <4.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.2
-  http: ^1.1.0
+  flutter_v2ray_client: ^3.5.0
   shared_preferences: ^2.2.2
-  path_provider: ^2.1.1
-  permission_handler: ^11.3.0
-  flutter_v2ray_client: ^1.0.0
-  home_widget: ^0.9.0
+  file_picker: ^8.3.7
+  cupertino_icons: "^1.0.2"
+  home_widget: "^0.9.0"
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.3
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "IMG-20261126-WA3927.jpg"
