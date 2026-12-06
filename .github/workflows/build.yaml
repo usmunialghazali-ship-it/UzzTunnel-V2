@@ -31,6 +31,9 @@ jobs:
       - name: Flutter Pub Get
         run: flutter pub get
 
+      - name: Generate missing Android folder
+        run: flutter create . --platforms=android
+
       - name: Build APK Release
         run: flutter build apk --release
 
