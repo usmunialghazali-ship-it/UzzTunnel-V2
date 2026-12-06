@@ -3,36 +3,39 @@ name: Build APK
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.24.5'
-          channel: 'stable'
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
-      - name: Fix Android Folder
-        run: flutter create . --platforms=android --project-name uzztunnel_v2
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
 
-      - name: Add libbox dependency
-        run: |
-                    for f in android/app/build.gradle.kts example/android/app/build.gradle.kts; do if [ -f "$f" ]; then grep -q "libbox" "$f" || echo 'dependencies { implementation("io.nekohasekai:libbox:1.11.5") }' >> "$f"; fi; done
-          
-      - name: Build APK
+      - name: Flutter Pub Get
+        run: flutter pub get
+
+      - name: Build APK Release
         run: flutter build apk --release
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: UzzTunnel-V2-APK
+          path: build/app/outputs/flutter-apk/app-release.apkconcurrency: 
