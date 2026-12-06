@@ -391,8 +391,6 @@ void refreshPing() async {
       ),
     );
   }
-
-  Widget _stat(String label, String value) {
-    return Column(children: [Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)), const SizedBox(height: 4), Text(value, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold))]);
-  }
+}
+  
 }
