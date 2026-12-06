@@ -209,7 +209,7 @@ void showAddDialog() {
     'saved_configs',
     configs.map((c) => jsonEncode(c.toJson())).toList(),
   );
-}
+    }
 
 Future<void> _loadConfigs() async {
   final prefs = await SharedPreferences.getInstance();
