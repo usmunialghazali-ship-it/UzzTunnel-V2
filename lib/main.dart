@@ -86,7 +86,6 @@ late final V2ray v2ray;
     up = status.uploadSpeed;
     down = status.downloadSpeed;
   });
-});
 
 Future<void> startVpn() async {
   if (configs.isEmpty) return;
