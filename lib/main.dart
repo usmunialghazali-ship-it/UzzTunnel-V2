@@ -104,7 +104,7 @@ Future<void> startVpn() async {
   }
 }
 
-Future<void> stopvpn() async {
+Future<void> stopVpn() async {
   try {
     await v2ray.stopV2Ray();
     setState(() { isConnected = false; });
