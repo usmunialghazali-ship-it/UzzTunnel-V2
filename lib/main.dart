@@ -202,7 +202,7 @@ void showAddDialog() {
     ),
   );
 }
-    Future<void> _saveConfigs() async {
+    Future<void> _SaveConfigs() async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setStringList(
     'saved_configs',
