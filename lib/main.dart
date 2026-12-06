@@ -26,8 +26,20 @@ class ConfigItem {
   String name;
   String link;
   int ping;
-  ConfigItem({required this.name, required this.link, this.ping = 0});
-}
+    ConfigItem({required this.name, required this.link, this.ping = 0});
+    Map<String, dynamic> toJson() => {
+        'name': name,
+        'link': link,
+        'ping': ping,
+      };
+
+  factory ConfigItem.fromJson(Map<String, dynamic> json) {
+    return ConfigItem(
+      name: json['name'] ?? '',
+      link: json['link'] ?? '',
+      ping: json['ping'] ?? 0,
+    );
+  }
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
