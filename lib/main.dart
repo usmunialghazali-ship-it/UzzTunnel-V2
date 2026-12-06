@@ -75,8 +75,7 @@ late final V2ray v2ray;
   });
 });
     
-    
-  }
+  
 
 Future<void> startVpn() async {
   if (configs.isEmpty) return;
