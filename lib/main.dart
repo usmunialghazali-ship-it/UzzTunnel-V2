@@ -265,6 +265,22 @@ void refreshPing() async {
     ],
   );
   }
+  String formatSpeed(int bytes) {
+  if (bytes < 1024) return "$bytes B/s";
+  if (bytes < 1024 * 1024) return "${(bytes / 1024).toStringAsFixed(1)} KB/s";
+  return "${(bytes / 1024 / 1024).toStringAsFixed(1)} MB/s";
+}
+
+String formatTime(int totalSeconds) {
+  final h = totalSeconds ~/ 3600;
+  final m = (totalSeconds % 3600) ~/ 60;
+  final s = totalSeconds % 60;
+  if (h > 0) {
+    return "${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}";
+  }
+  return "${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}";
+}
+  
   @override
   Widget build(BuildContext context) {
     final selected = configs.isNotEmpty ? configs[selectedIndex] : null;
@@ -302,7 +318,7 @@ void refreshPing() async {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start, 
                         children: [
                           Row(
                             children: [
