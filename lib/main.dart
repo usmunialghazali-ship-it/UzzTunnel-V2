@@ -203,19 +203,24 @@ void showAddDialog() {
   );
 }
     Future<void> _saveConfigs() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('saved_configs', configs);
-  }
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setStringList(
+    'saved_configs',
+    configs.map((c) => jsonEncode(c.toJson())).toList(),
+  );
+}
 
-  Future<void> _loadConfigs() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getStringList('saved_configs');
-    if (saved != null) {
-      setState(() {
-        configs = saved;
-      });
-    }
+Future<void> _loadConfigs() async {
+  final prefs = await SharedPreferences.getInstance();
+  final saved = prefs.getStringList('saved_configs');
+  if (saved != null) {
+    setState(() {
+      configs = saved
+          .map((s) => ConfigItem.fromJson(jsonDecode(s)))
+          .toList();
+    });
   }
+}
 void refreshPing() async {
   for (var c in configs) {
     final stopwatch = Stopwatch()..start();
