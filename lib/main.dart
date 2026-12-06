@@ -207,7 +207,6 @@ Future<void> _loadConfigs() async {
   });
 }
 void refreshPing() async {
-void refreshPing() async {
   for (var c in configs) {
     final stopwatch = Stopwatch()..start();
     try {
