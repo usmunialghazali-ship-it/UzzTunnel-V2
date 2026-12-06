@@ -190,22 +190,20 @@ void showAddDialog() {
     ),
   );
 }
-  Future<void> _saveConfigs() async {
-  final prefs = await SharedPreferences.getInstance();
-  final data = configs.map((e) => e.link).toList();
-  await prefs.setStringList('saved_configs', data);
-}
+    Future<void> _saveConfigs() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('saved_configs', configs);
+  }
 
-Future<void> _loadConfigs() async {
-  final prefs = await SharedPreferences.getInstance();
-  final saved = prefs.getStringList('saved_configs') ?? [];
-  if (saved.isEmpty) return;
-  setState(() {
-    for (var link in saved) {
-      configs.add(ConfigItem(name: 'Imported', link: link));
+  Future<void> _loadConfigs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList('saved_configs');
+    if (saved != null) {
+      setState(() {
+        configs = saved;
+      });
     }
-  });
-}
+  }
 void refreshPing() async {
   for (var c in configs) {
     final stopwatch = Stopwatch()..start();
