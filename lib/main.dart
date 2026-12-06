@@ -127,14 +127,14 @@ Future<void> stopvpn() async {
 
   void toggleConnect() async {
   if (!isConnected) {
-    await startVpn();
+    await _startVpn();
     if (isConnected) {
       timer = Timer.periodic(const Duration(seconds: 1), (_) {
         setState(() => seconds++);
       });
     }
   } else {
-    await stopvpn();
+    await _stopvpn();
     timer?.cancel();
     
     setState(() { seconds = 0; up = 0; down = 0; });
