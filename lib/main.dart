@@ -241,7 +241,6 @@ void refreshPing() async {
     } catch (_) {
       c.ping = 999;
     }
-  }
   setState(() {});
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ping diperbarui')));
 }
