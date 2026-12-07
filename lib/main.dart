@@ -194,7 +194,7 @@ await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidget
       backgroundColor: const Color(0xFF121212),
       
       floatingActionButton: Padding(
-  padding: const EdgeInsets.only(left: 24),
+  padding: const EdgeInsets.only(left: 24, right: 40),
   child: Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
@@ -204,7 +204,7 @@ await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidget
         style: TextStyle(color: Colors.white54, fontSize: 11),
       ),
       FloatingActionButton(        onPressed: () { _showAddLinkDialog(); },
-        child: const Icon(Icons.add, size: 36),
+        child: const Icon(Icons.add, size: 36, color: Colors.white),
         backgroundColor: const Color(0xFF7C4DFF),
       ),
     ],
