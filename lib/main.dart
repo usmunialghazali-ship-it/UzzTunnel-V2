@@ -164,20 +164,33 @@ await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidget
     await HomeWidget.saveWidgetData<String>('status', 'Terputus');
 await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidgetProvider');
   }
-  void addServer() {
-    final c = TextEditingController();
-    showDialog(context: context, builder: (_) => AlertDialog(
-      title: const Text('Add Server'),
-      content: TextField(controller: c, maxLines: 4, decoration: const InputDecoration(hintText: 'Paste vmess:// / vless:// ...')),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
-        ElevatedButton(onPressed: () {
-          if (c.text.trim().isNotEmpty) { setState(() { servers.add(c.text.trim()); }); _save(); }
-          Navigator.pop(context);
-        }, child: const Text('Add')),
-      ],
-    ));
-  }
+void addServer() {
+  final c = TextEditingController();
+  showDialog(context: context, builder: (_) => AlertDialog(
+    title: const Text('Import Config'),
+    content: Column(mainAxisSize: MainAxisSize.min, children: [
+      TextField(controller: c, maxLines: 4, decoration: const InputDecoration(
+        hintText: 'Tempel vless:// / vmess:// / trojan://',
+        border: OutlineInputBorder(),
+      )),
+      const SizedBox(height: 12),
+      SizedBox(width: double.infinity, child: OutlinedButton.icon(
+        onPressed: () async {
+          final data = await Clipboard.getData(Clipboard.kTextPlain);
+          if (data?.text != null) c.text = data!.text!;
+        },
+        icon: const Icon(Icons.paste),
+        label: const Text('Tempel dari Clipboard'),
+      )),
+    ]),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+      ElevatedButton(onPressed: () {
+        if (c.text.trim().isNotEmpty) { setState(() { servers.add(c.text.trim()); }); Navigator.pop(context); }
+      }, child: const Text('Import')),
+    ],
+  ));
+}
 
   Future<void> pingAll() async {
     for (var link in servers) {
