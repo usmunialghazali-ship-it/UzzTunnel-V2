@@ -248,7 +248,34 @@ child: Icon(connecting ? Icons.hourglass_top : Icons.power_settings_new, color: 
 );
   }
 
-    Widget _stat(String l, String v) => Column(children: [
+    void showAddLinkDialog() {
+    final c = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Tambah Link'),
+        content: TextField(
+          controller: c,
+          decoration: const InputDecoration(hintText: 'Tempel link vless / vmess / trojan'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(
+            onPressed: () {
+              if (c.text.trim().isNotEmpty) {
+                setState(() { servers.add(c.text.trim()); });
+                _save();
+              }
+              Navigator.pop(context);
+            },
+            child: const Text('Tambah'),
+          ),
+        ],
+      ),
+    );
+    }
+  
+  Widget _stat(String l, String v) => Column(children: [
         Text(l, style: const TextStyle(color: Colors.white70)),
         Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
       ]);
