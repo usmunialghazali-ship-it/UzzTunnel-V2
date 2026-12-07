@@ -193,14 +193,23 @@ await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidget
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
       
-      bottomNavigationBar: Container(
-  padding: const EdgeInsets.all(12),
-  color: const Color(0xFF121212),
-  child: const Text(
-    'Powered by Usmuni Alghazali',
-    textAlign: TextAlign.center,
-    style: TextStyle(color: Colors.white54, fontSize: 12),
-  )),
+      floatingActionButton: Padding(
+  padding: const EdgeInsets.only(left: 16),
+  child: Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      const Text(
+        'Powered by Usmuni Alghazali',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.white54, fontSize: 11),
+      ),
+      FloatingActionButton(        onPressed: () { _showAddLinkDialog(); },
+        child: const Icon(Icons.add, size: 36),
+        backgroundColor: const Color(0xFFD32F2F),
+      ),
+    ],
+  ),
+),floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
 appBar: AppBar(backgroundColor: const Color(0xFF121212), title: const Text('UZZ TUNNEL', style: TextStyle(color: Colors.white)),
         actions: [IconButton(onPressed: pingAll, icon: const Icon(Icons.refresh, color: Colors.white))]),
       body: Column(children: [
