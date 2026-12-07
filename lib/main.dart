@@ -245,6 +245,8 @@ child: Icon(connecting ? Icons.hourglass_top : Icons.power_settings_new, color: 
           ]),
         ))),
       ]),
+      ),
+);
   }
 
     Widget _stat(String l, String v) => Column(children: [
