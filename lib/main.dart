@@ -248,7 +248,7 @@ child: Icon(connecting ? Icons.hourglass_top : Icons.power_settings_new, color: 
 );
   }
 
-    void showAddLinkDialog() {
+    void _showAddLinkDialog() {
     
       addServer();
       }
