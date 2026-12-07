@@ -192,7 +192,16 @@ await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidget
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
-      appBar: AppBar(backgroundColor: const Color(0xFF121212), title: const Text('UZZ TUNNEL', style: TextStyle(color: Colors.white)),
+      
+      bottomNavigationBar: Container(
+  padding: const EdgeInsets.all(12),
+  color: const Color(0xFF121212),
+  child: const Text(
+    'Powered by Usmuni Alghazali',
+    textAlign: TextAlign.center,
+    style: TextStyle(color: Colors.white54, fontSize: 12),
+  ),
+),appBar: AppBar(backgroundColor: const Color(0xFF121212), title: const Text('UZZ TUNNEL', style: TextStyle(color: Colors.white)),
         actions: [IconButton(onPressed: pingAll, icon: const Icon(Icons.refresh, color: Colors.white))]),
       body: Column(children: [
         Container(margin: const EdgeInsets.all(16), padding: const EdgeInsets.all(16),
