@@ -9,6 +9,7 @@ cat > android/app/src/main/res/layout/widget_layout.xml <<'EOF'
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+        android:background="@android:color/transparent"
     android:orientation="vertical"
     android:padding="8dp">
     <TextView
@@ -18,13 +19,7 @@ cat > android/app/src/main/res/layout/widget_layout.xml <<'EOF'
         android:text="UZZ TUNNEL"
         android:textColor="#FFFFFF"
         android:textSize="14sp" />
-    <TextView
-        android:id="@+id/widget_status"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Disconnected"
-        android:textColor="#FF9800"
-        android:textSize="12sp" />
+    
 </LinearLayout>
 EOF
 
