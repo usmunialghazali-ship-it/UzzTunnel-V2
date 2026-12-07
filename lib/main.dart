@@ -245,8 +245,6 @@ child: Icon(connecting ? Icons.hourglass_top : Icons.power_settings_new, color: 
           ]),
         ))),
       ]),
-      floatingActionButton: FloatingActionButton(onPressed: addServer, backgroundColor: Colors.deepPurple, child: const Icon(Icons.add, color:Colors.white,size: 32)),
-    );
   }
 
     Widget _stat(String l, String v) => Column(children: [
