@@ -28,6 +28,7 @@ jobs:
           cp /tmp/pubspec.yaml.bak pubspec.yaml
           bash setup_widget.sh
           flutter pub get
+          dart run flutter_launcher_icons
           flutter build apk --release --split-per-abi
       - name: Upload APK
         uses: actions/upload-artifact@v4
