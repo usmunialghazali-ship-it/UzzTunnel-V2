@@ -16,6 +16,7 @@ class _HomeState extends State<Home> {
   late V2ray v2ray;
   List<String> servers = [];
   int selected = 0;
+  bool _isLoaded = false;
   bool connected = false;
   bool connecting = false;
   bool _isManualStop = false;
@@ -64,13 +65,15 @@ class _HomeState extends State<Home> {
     setState(() {
       servers = p.getStringList('servers') ?? [];
       selected = p.getInt('selected') ?? 0;
+      _isLoaded = true;
     });
   }
 
   Future<void> _save() async {
+    if (!_isLoaded) return;
     final p = await SharedPreferences.getInstance();
-    p.setStringList('servers', servers);
-    p.setInt('selected', selected);
+ await p.setStringList('servers', servers);
+ await p.setInt('selected', selected);
   }
 
   String nameOf(String link) {
