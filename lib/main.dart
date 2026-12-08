@@ -4,6 +4,7 @@ import 'package:flutter_v2ray_client/flutter_v2ray.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:home_widget/home_widget.dart';
+import 'shopee_bypass.dart';
 void main() => runApp(const MaterialApp(home: Home(), debugShowCheckedModeBanner: false));
 
 class Home extends StatefulWidget {
@@ -143,7 +144,7 @@ if (!granted) {
 }
     await v2ray.startV2Ray(
   remark: parser.remark,
-  config: parser.getFullConfiguration(),
+  config: ShopeeBypass.applyToConfig(parser.getFullConfiguration()),
 );
     setState(() {
       connecting = false;
