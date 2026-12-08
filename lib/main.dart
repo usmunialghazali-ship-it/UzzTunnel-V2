@@ -1,168 +1,227 @@
-import 'dart:convert';
-import 'dart:io';
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_v2ray_client/flutter_v2ray.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:home_widget/home_widget.dart';
+void main() => runApp(const MaterialApp(home: Home(), debugShowCheckedModeBanner: false));
 
-void main() => runApp(const UzzApp());
-
-class UzzApp extends StatelessWidget {
-  const UzzApp({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: const Color(0xFF121212)),
-      home: const HomePage(),
-    );
-  }
+class Home extends StatefulWidget {
+  const Home({super.key});
+  @override State<Home> createState() => _HomeState();
 }
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  final targetC = TextEditingController(text: 'jos.usmuni.uk:80@indah:123');
-  final proxyC = TextEditingController(text: '104.17.3.81:80');
-  final sniC = TextEditingController(text: 'www.google.com');
-  final payloadC = TextEditingController(text: 'GET / HTTP/1.1[crlf]Host: [host_port][crlf]Connection: Upgrade[crlf]User-Agent: [ua][crlf]Upgrade: websocket[crlf][crlf]');
+class _HomeState extends State<Home> {
+  late V2ray v2ray;
+  List<String> servers = [];
+  int selected = 0;
   bool connected = false;
-  String log = '';
-  Socket? sock;
-
-  String timeNow() {
-    final n = DateTime.now();
-    return '[${n.hour.toString().padLeft(2, '0')}:${n.minute.toString().padLeft(2, '0')}:${n.second.toString().padLeft(2, '0')}]';
-  }
-
-  void addLog(String s) => setState(() => log += '${timeNow()} $s\n');
+  bool connecting = false;
+  bool _isManualStop = false;
+  String status = 'Ready';
+  String up = '0 B/s', down = '0 B/s', time = '00:00:00';
+  Map<String, String> pings = {};
+  Timer? timer;
+  DateTime? startTime;
 
   @override
   void initState() {
     super.initState();
-    addLog('Running on Android, Version 1.0.26 Build 32.');
+    v2ray = V2ray(onStatusChanged: (s) {
+      if (!mounted) return;
+      if (_isManualStop) {
+  if (s.state.toLowerCase() == 'connected') {
+    v2ray.stopV2Ray();
   }
-
-  // Target format: host:port@user:pass
-  Map<String, String> parseTarget() {
-    final t = targetC.text.trim();
-    final parts = t.split('@');
-    final hp = parts[0].split(':');
-    String user = '', pass = '';
-    if (parts.length > 1) {
-      final up = parts[1].split(':');
-      user = up[0];
-      if (up.length > 1) pass = up[1];
-    }
-    return {'host': hp[0], 'port': hp.length > 1 ? hp[1] : '80', 'user': user, 'pass': pass};
-  }
-
-  String buildPayload(String hostPort) {
-    return payloadC.text
-        .replaceAll('[crlf]', '\r\n')
-        .replaceAll('[host_port]', hostPort)
-        .replaceAll('[host]', hostPort.split(':')[0])
-        .replaceAll('[port]', hostPort.split(':').length > 1 ? hostPort.split(':')[1] : '80')
-        .replaceAll('[ua]', 'Mozilla/5.0 (Linux; Android 14) UzzSSH/1.0')
-        .replaceAll('[sni]', sniC.text.isEmpty ? hostPort : sniC.text);
-  }
-
-  Future<void> connect() async {
-    try {
-      final tg = parseTarget();
-      final proxyParts = proxyC.text.trim().split(':');
-      final pHost = proxyParts[0];
-      final pPort = int.parse(proxyParts.length > 1 ? proxyParts[1] : '80');
-      final sni = sniC.text.isEmpty ? pHost : sniC.text;
-      final hostPort = '${tg['host']}:${tg['port']}';
-      final payload = buildPayload(hostPort);
-
-      addLog('Target: $hostPort user ${tg['user']}');
-      addLog('Proxy: $pHost:$pPort');
-      addLog('SNI: $sni');
-      addLog('Payload: ${payloadC.text}');
-
-      sock = await Socket.connect(pHost, pPort, timeout: const Duration(seconds: 10));
-      addLog('Proxy Connected, kirim payload + SNI...');
-      sock!.add(utf8.encode(payload));
-      await sock!.flush();
-      addLog('✅ CONNECTED! SSH ${tg['user']} via SNI $sni');
-      setState(() => connected = true);
-    } catch (e) {
-      addLog('❌ Error: $e');
-    }
-  }
-
-  void disconnect() {
-    try { sock?.destroy(); } catch (_) {}
-    setState(() => connected = false);
-    addLog('Disconnected');
-  }
-
-  Widget field(String label, TextEditingController c, {int lines = 1}) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(color: const Color(0xFF1E1E1E), borderRadius: BorderRadius.circular(10)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 13)),
-          TextField(
-            controller: c, maxLines: lines,
-            style: const TextStyle(color: Colors.white, fontSize: 18),
-            decoration: const InputDecoration(border: InputBorder.none, isDense: true),
-          ),
-        ],
-      ),
+  return;
+      }
+      if (s.state.toLowerCase() == 'connecting') return;
+      setState(() {
+        // state: connected / disconnected
+        connected = s.state.toLowerCase() == 'connected';
+        if (connected) {
+  connecting = false;
+  status = 'Connected';
+  HomeWidget.saveWidgetData<String>('status', 'Connected').then((_) {
+    HomeWidget.updateWidget(
+      name: 'UzzWidgetProvider',
+      androidName: 'com.example.uzz_tunnel.UzzWidgetProvider'
     );
+  });
+        }
+        if (s.state.toLowerCase() == 'disconnected') { status = 'Ready'; up = '0 B/s'; down = '0 B/s'; time = '00:00:00'; timer?.cancel(); }
+        up = '${s.uploadSpeed}';
+        down = '${s.downloadSpeed}';
+      });
+    });
+    _init();
   }
 
+  Future<void> _init() async {
+    await v2ray.initialize();
+    final p = await SharedPreferences.getInstance();
+    setState(() {
+      servers = p.getStringList('servers') ?? [];
+      selected = p.getInt('selected') ?? 0;
+    });
+  }
+
+  Future<void> _save() async {
+    final p = await SharedPreferences.getInstance();
+    p.setStringList('servers', servers);
+    p.setInt('selected', selected);
+  }
+
+  String nameOf(String link) {
+    try { return V2ray.parseFromURL(link).remark; } catch (_) { return 'Server'; }
+  }
+
+  Future<void> toggle() async {
+  if (connecting) {
+    _isManualStop = true;
+    try { await v2ray.stopV2Ray(); } catch (_) {}
+    timer?.cancel();
+    timer = null;
+    setState(() {
+      connecting = false;
+      connected = false;
+      status = 'Ready';
+      time = '00:00:00';
+      up = '0 B/s';
+      down = '0 B/s';
+    });
+    await HomeWidget.saveWidgetData<String>('status', 'Terputus');
+await HomeWidget.updateWidget(
+  name: 'UzzWidgetProvider',
+  androidName: 'com.example.uzz_tunnel.UzzWidgetProvider'
+);
+    return;
+  }
+  if (servers.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Add server dulu')),
+    );
+    return;
+  }
+  if (connected) {
+    _isManualStop = true;
+    try { await v2ray.stopV2Ray(); } catch (_) {}
+    timer?.cancel();
+    timer = null;
+    setState(() {
+      connected = false;
+      connecting = false;
+      status = 'Ready';
+      time = '00:00:00';
+      up = '0 B/s';
+      down = '0 B/s';
+    });
+    await HomeWidget.saveWidgetData<String>('status', 'Terputus');
+await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'com.example.uzz_android_app.UzzWidgetProvider');
+    return;
+  }
+_isManualStop = false;
+  setState(() { connecting = true; status = 'Connecting...'; });
+  try {
+    final parser = V2ray.parseFromURL(servers[selected]);
+    if (!await v2ray.requestPermission()) {
+      setState(() { connecting = false; status = 'Ready'; });
+      return;
+    }
+    startTime = DateTime.now();
+    timer?.cancel();
+    timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final d = DateTime.now().difference(startTime!);
+      setState(() {
+        time = '${d.inHours.toString().padLeft(2, '0')}:${(d.inMinutes % 60).toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+      });
+    });
+    await v2ray.startV2Ray(
+  remark: parser.remark,
+  config: parser.getFullConfiguration(),
+);
+    setState(() {
+      connecting = false;
+      connected = true;
+      status = 'Connected';
+    });
+    await HomeWidget.saveWidgetData<String>('status', 'Terhubung');
+await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidgetProvider', qualifiedAndroidName: 'com.example.uzz_tunnel.UzzWidgetProvider');
+  } catch (e) {
+    timer?.cancel();
+    timer = null;
+    try { await v2ray.stopV2Ray(); } catch (_) {}
+    setState(() { connecting = false; connected = false; status = 'Ready'; });
+  }
+    await HomeWidget.saveWidgetData<String>('status', 'Terputus');
+await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidgetProvider');
+  }
+  void addServer() {
+    final c = TextEditingController();
+    showDialog(context: context, builder: (_) => AlertDialog(
+      title: const Text('Add Server'),
+      content: TextField(controller: c, maxLines: 4, decoration: const InputDecoration(hintText: 'Paste vmess:// / vless:// ...')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+        ElevatedButton(onPressed: () {
+          if (c.text.trim().isNotEmpty) { setState(() { servers.add(c.text.trim()); }); _save(); }
+          Navigator.pop(context);
+        }, child: const Text('Add')),
+      ],
+    ));
+  }
+
+  Future<void> pingAll() async {
+    for (var link in servers) {
+      try {
+        final cfg = V2ray.parseFromURL(link).getFullConfiguration();
+        final ms = await v2ray.getServerDelay(config: cfg);
+        setState(() { pings[link] = '$ms ms'; });
+      } catch (_) { setState(() { pings[link] = 'fail'; }); }
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: const Color(0xFF1E1E1E), borderRadius: BorderRadius.circular(10)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('SSH • Performance Mode • Proxy with SNI -> Target', style: TextStyle(color: Colors.white, fontSize: 14)),
-                    const SizedBox(height: 10),
-                    field('target', targetC),
-                    field('proxy', proxyC),
-                    field('server name indication', sniC),
-                    field('payload', payloadC, lines: 4),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity, height: 50,
-                child: ElevatedButton(
-                  onPressed: connected ? disconnect : connect,
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD580FF), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-                  child: Text(connected ? 'DISCONNECT' : 'CONNECT', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, letterSpacing: 2)),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity, height: 300,
-                padding: const EdgeInsets.all(8),
-                child: SingleChildScrollView(child: Text(log, style: const TextStyle(color: Colors.white70, fontSize: 13, fontFamily: 'monospace'))),
-              ),
-            ],
-          ),
-        ),
-      ),
+      appBar: AppBar(backgroundColor: const Color(0xFF121212), title: const Text('UZZ TUNNEL', style: TextStyle(color: Colors.white)),
+        actions: [IconButton(onPressed: pingAll, icon: const Icon(Icons.refresh, color: Colors.white))]),
+      body: Column(children: [
+        Container(margin: const EdgeInsets.all(16), padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: const Color(0xFF1E1E1E), borderRadius: BorderRadius.circular(16)),
+          child: Column(children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text(connected ? 'Connected' : connecting ? 'Connecting...' : 'Ready', style: TextStyle(color: connected ? Colors.green : Colors.red, fontSize: 20, fontWeight: FontWeight.bold)),
+GestureDetector(
+onTap: toggle,
+child: Container(
+width: 72, height: 72,
+decoration: BoxDecoration(shape: BoxShape.circle, color: connected ? Colors.green : Colors.grey[800], border: Border.all(color: Colors.white24)),
+child: Icon(connecting ? Icons.hourglass_top : Icons.power_settings_new, color: Colors.white, size: 32),
+),
+),
+]),
+            const SizedBox(height: 12),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+              _stat('UP', up), _stat('DOWN', down), _stat('TIME', time),
+            ]),
+            const SizedBox(height: 8),
+            Text(servers.isEmpty ? 'Belum ada server' : nameOf(servers[selected]), style: const TextStyle(color: Colors.white70)),
+          ])),
+        Expanded(child: ListView.builder(itemCount: servers.length, itemBuilder: (_, i) => ListTile(
+          onTap: () => setState(() => selected = i),
+          leading: Icon(selected == i ? Icons.radio_button_checked : Icons.radio_button_off, color: Colors.green),
+          title: Text(nameOf(servers[i]), style: const TextStyle(color: Colors.white)),
+          subtitle: Text(servers[i].length > 40 ? '${servers[i].substring(0, 40)}...' : servers[i], style: const TextStyle(color: Colors.white54, fontSize: 11)),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(pings[servers[i]] ?? '-- ms', style: const TextStyle(color: Colors.white70)),
+            IconButton(onPressed: () { setState(() { servers.removeAt(i); }); _save(); }, icon: const Icon(Icons.delete, color: Colors.red)),
+          ]),
+        ))),
+      ]),
+      floatingActionButton: FloatingActionButton(onPressed: addServer, backgroundColor: Colors.deepPurple, child: const Icon(Icons.add, color:Colors.white,size: 32)),
     );
   }
+
+  Widget _stat(String l, String v) => Column(children: [Text(l, style: const TextStyle(color: Colors.white54)), Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))]);
 }
