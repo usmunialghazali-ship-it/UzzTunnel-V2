@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_v2ray_client/flutter_v2ray.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -164,20 +165,33 @@ await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidget
     await HomeWidget.saveWidgetData<String>('status', 'Terputus');
 await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidgetProvider');
   }
-  void addServer() {
-    final c = TextEditingController();
-    showDialog(context: context, builder: (_) => AlertDialog(
-      title: const Text('Add Server'),
-      content: TextField(controller: c, maxLines: 4, decoration: const InputDecoration(hintText: 'Paste vmess:// / vless:// ...')),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
-        ElevatedButton(onPressed: () {
-          if (c.text.trim().isNotEmpty) { setState(() { servers.add(c.text.trim()); }); _save(); }
-          Navigator.pop(context);
-        }, child: const Text('Add')),
-      ],
-    ));
-  }
+void addServer() {
+  final c = TextEditingController();
+  showDialog(context: context, builder: (_) => AlertDialog(
+    title: const Text('Import Config'),
+    content: Column(mainAxisSize: MainAxisSize.min, children: [
+      TextField(controller: c, maxLines: 4, decoration: const InputDecoration(
+        hintText: 'Tempel vless:// / vmess:// / trojan://',
+        border: OutlineInputBorder(),
+      )),
+      const SizedBox(height: 12),
+      SizedBox(width: double.infinity, child: OutlinedButton.icon(
+        onPressed: () async {
+          final data = await Clipboard.getData(Clipboard.kTextPlain);
+          if (data?.text != null) c.text = data!.text!;
+        },
+        icon: const Icon(Icons.paste),
+        label: const Text('Tempel dari Clipboard'),
+      )),
+    ]),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+      ElevatedButton(onPressed: () {
+        if (c.text.trim().isNotEmpty) { setState(() { servers.add(c.text.trim()); }); Navigator.pop(context); }
+      }, child: const Text('Import')),
+    ],
+  ));
+}
 
   Future<void> pingAll() async {
     for (var link in servers) {
@@ -194,7 +208,7 @@ await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidget
       backgroundColor: const Color(0xFF121212),
       
       floatingActionButton: Padding(
-  padding: const EdgeInsets.only(left: 16),
+  padding: const EdgeInsets.only(left: 24, right: 40),
   child: Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
@@ -204,8 +218,8 @@ await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidget
         style: TextStyle(color: Colors.white54, fontSize: 11),
       ),
       FloatingActionButton(        onPressed: () { _showAddLinkDialog(); },
-        child: const Icon(Icons.add, size: 36),
-        backgroundColor: const Color(0xFFD32F2F),
+        child: const Icon(Icons.add, size: 36, color: Colors.white),
+        backgroundColor: const Color(0xFF7C4DFF),
       ),
     ],
   ),
@@ -238,18 +252,20 @@ child: Icon(connecting ? Icons.hourglass_top : Icons.power_settings_new, color: 
           onTap: () => setState(() => selected = i),
           leading: Icon(selected == i ? Icons.radio_button_checked : Icons.radio_button_off, color: Colors.green),
           title: Text(nameOf(servers[i]), style: const TextStyle(color: Colors.white)),
-          subtitle: Text(servers[i].length > 40 ? '${servers[i].substring(0, 40)}...' : servers[i], style: const TextStyle(color: Colors.white54, fontSize: 11)),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(pings[servers[i]] ?? '-- ms', style: const TextStyle(color: Colors.white70)),
             IconButton(onPressed: () { setState(() { servers.removeAt(i); }); _save(); }, icon: const Icon(Icons.delete, color: Colors.red)),
           ]),
         ))),
       ]),
-      ),
 );
   }
 
-    Widget _stat(String l, String v) => Column(children: [
+    void _showAddLinkDialog() {
+    
+      addServer();
+      }
+  Widget _stat(String l, String v) => Column(children: [
         Text(l, style: const TextStyle(color: Colors.white70)),
         Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
       ]);
