@@ -42,7 +42,7 @@ class ShopeeBypass {
         "outboundTag": "direct",
       });
       config['dns'] = {
-        "servers": ["8.8.8.8", "1.1.1.1", "lokalhost" ],
+        "servers": ["8.8.8.8", "1.1.1.1", "localhost" ],
         "queryStrategy": "UseIP"
       };
       config['routing']['rules'] = rules;
