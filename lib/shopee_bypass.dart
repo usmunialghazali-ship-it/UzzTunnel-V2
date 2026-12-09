@@ -19,6 +19,8 @@ class ShopeeBypass {
     "shopee-video.com",
     "shopeevideo.com",
     "shopee.live",
+    "shopeemobile.com",
+    "deo.shopeemobile.com",
   ];
 
   static String applyToConfig(String originalConfigJson) {
@@ -30,7 +32,7 @@ class ShopeeBypass {
         outbounds.add({"protocol": "freedom", "tag": "direct"});
         config['outbounds'] = outbounds;
       }
-      config['routing'] ??= {"domainStrategy": "IPIfNonMatch", "rules": []};
+      config['routing'] ??= {"domainStrategy": "AsIs", "rules": []};
       List rules = config['routing']['rules'] ?? [];
       rules.removeWhere((r) =>
           r['domain'] != null && r.toString().contains('shopee'));
@@ -40,7 +42,7 @@ class ShopeeBypass {
         "outboundTag": "direct",
       });
       config['dns'] = {
-        "servers": ["8.8.8.8", "1.1.1.1", "localhost"],
+        "servers": ["1.1.1.1", "8.8.8.8"],
         "queryStrategy": "UseIP"
       };
       config['routing']['rules'] = rules;
