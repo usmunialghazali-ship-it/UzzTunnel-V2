@@ -136,11 +136,6 @@ _isManualStop = false;
         time = '${d.inHours.toString().padLeft(2, '0')}:${(d.inMinutes % 60).toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
       });
     });
-    final granted = await v2ray.requestPermission();
-if (!granted) {
-  setState(() { connecting = false; status = 'Izin VPN Ditolak'; });
-  return;
-}
     await v2ray.startV2Ray(
   remark: parser.remark,
   config: parser.getFullConfiguration(),
@@ -153,9 +148,6 @@ if (!granted) {
     await HomeWidget.saveWidgetData<String>('status', 'Terhubung');
 await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidgetProvider', qualifiedAndroidName: 'com.example.uzz_tunnel.UzzWidgetProvider');
   } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-  SnackBar(content: Text('GAGAL: $e')),
-);
     timer?.cancel();
     timer = null;
     try { await v2ray.stopV2Ray(); } catch (_) {}
@@ -192,25 +184,7 @@ await HomeWidget.updateWidget(name: 'UzzWidgetProvider', androidName: 'UzzWidget
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
-      
-      floatingActionButton: Padding(
-  padding: const EdgeInsets.only(left: 16),
-  child: Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      const Text(
-        'Powered by Usmuni Alghazali',
-        textAlign: TextAlign.center,
-        style: TextStyle(color: Colors.white54, fontSize: 11),
-      ),
-      FloatingActionButton(        onPressed: () { _showAddLinkDialog(); },
-        child: const Icon(Icons.add, size: 36),
-        backgroundColor: const Color(0xFFD32F2F),
-      ),
-    ],
-  ),
-),floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-appBar: AppBar(backgroundColor: const Color(0xFF121212), title: const Text('UZZ TUNNEL', style: TextStyle(color: Colors.white)),
+      appBar: AppBar(backgroundColor: const Color(0xFF121212), title: const Text('UZZ TUNNEL', style: TextStyle(color: Colors.white)),
         actions: [IconButton(onPressed: pingAll, icon: const Icon(Icons.refresh, color: Colors.white))]),
       body: Column(children: [
         Container(margin: const EdgeInsets.all(16), padding: const EdgeInsets.all(16),
@@ -245,12 +219,9 @@ child: Icon(connecting ? Icons.hourglass_top : Icons.power_settings_new, color: 
           ]),
         ))),
       ]),
-      ),
-);
+      floatingActionButton: FloatingActionButton(onPressed: addServer, backgroundColor: Colors.deepPurple, child: const Icon(Icons.add, color:Colors.white,size: 32)),
+    );
   }
 
-    Widget _stat(String l, String v) => Column(children: [
-        Text(l, style: const TextStyle(color: Colors.white70)),
-        Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-      ]);
+  Widget _stat(String l, String v) => Column(children: [Text(l, style: const TextStyle(color: Colors.white54)), Text(v, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))]);
 }
