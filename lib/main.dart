@@ -126,7 +126,6 @@ _isManualStop = false;
   setState(() { connecting = true; status = 'Connecting...'; });
   try {
     final parser = V2ray.parseFromURL(servers[selected]);
-    final bypassedConfig = applyShopeeBypass(parser);
     if (!await v2ray.requestPermission()) {
       setState(() { connecting = false; status = 'Ready'; });
       return;
@@ -140,8 +139,8 @@ _isManualStop = false;
       });
     });
     await v2ray.startV2Ray(
-  remark: bypassedConfig.remark,
-  config: bypassedConfig.getFullConfiguration(),
+  remark: parser.remark,
+ config 'applyShopeeBypass(parser.getFullConfiguration())
 );
     setState(() {
       connecting = false;
