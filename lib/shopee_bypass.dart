@@ -1,3 +1,4 @@
+import 'dart:convert';
 class ShopeeBypass {
   static const List<String> domains = [
     "shopeevideo.com",
