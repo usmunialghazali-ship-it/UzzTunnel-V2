@@ -140,7 +140,7 @@ _isManualStop = false;
     });
     await v2ray.startV2Ray(
   remark: parser.remark,
- config 'applyShopeeBypass(parser.getFullConfiguration())
+ config: applyShopeeBypass(parser.getFullConfiguration()),
 );
     setState(() {
       connecting = false;
