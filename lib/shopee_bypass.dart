@@ -32,7 +32,7 @@ class ShopeeBypass {
         outbounds.add({"protocol": "freedom", "tag": "direct"});
         config['outbounds'] = outbounds;
       }
-      config['routing'] ??= {"domainStrategy": "AsIs", "rules": []};
+      config['routing'] ??= {"domainStrategy": "IPIfNonmatch", "rules": []};
       List rules = config['routing']['rules'] ?? [];
       rules.removeWhere((r) =>
           r['domain'] != null && r.toString().contains('shopee'));
@@ -42,7 +42,7 @@ class ShopeeBypass {
         "outboundTag": "direct",
       });
       config['dns'] = {
-        "servers": ["1.1.1.1", "8.8.8.8"],
+        "servers": ["8.8.8.8", "1.1.1.1", "lokalhost" ],
         "queryStrategy": "UseIP"
       };
       config['routing']['rules'] = rules;
