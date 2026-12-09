@@ -28,6 +28,7 @@ class _HomeState extends State<Home> {
   @override
   void initState() {
     super.initState();
+    v2ray.requestPermission();
     v2ray = V2ray(onStatusChanged: (s) {
       if (!mounted) return;
       if (_isManualStop) {
