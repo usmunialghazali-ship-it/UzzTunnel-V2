@@ -205,7 +205,7 @@ if (currentLink.startsWith("vmess://")) {
                        
 void showServers() {
   showModalBottomSheet(context: context, builder: (c) {
-    return Container(padding: EdgeInsets.all(16), child: Column(
+    EdgeInsets.fromLTRB(16, 16, 16, 60),
       mainAxisSize: MainAxisSize.min,
       children: [
         Text("Pilih Server ", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -224,6 +224,7 @@ void showServers() {
           );
         }),
         if (links.isEmpty) Text("Belum ada config, tambah dulu"),
+        SizedBox(height: 50),
       ],
     ));
   });
