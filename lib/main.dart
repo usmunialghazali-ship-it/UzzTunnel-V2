@@ -203,31 +203,81 @@ if (currentLink.startsWith("vmess://")) {
    );
    }
                        
-  void showServers() {
-    showModalBottomSheet(context: context, builder: (c) => Container(padding: EdgeInsets.all(16), child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text("Pilih Server ", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-      SizedBox(height: 10),
-      ...List.generate(links.length, (i) {
-        String name = "Config ${i+1}";
-        try { name = V2ray.parseFromURL(links[i]).remark; } catch (_) {
-          if (links[i].startsWith("vmess://")) { try { var j = jsonDecode(utf8.decode(base64Decode(links[i].replaceAll("vmess://", "")))); name = j['ps'] ?? name; } catch (_) {} }
-        }
-        return ListTile(leading: Icon(Icons.public, color: Colors.blue), title: Text(name), subtitle: Text(links[i].substring(0, links[i].length > 30 ? 30 : links[i].length)),trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-  if (selected == i) Icon(Icons.check, color: Colors.green),
-  IconButton(icon: Icon(Icons.delete, color: Colors.red), onPressed: () async {
-    links.removeAt(i);
-    if (selected >= links.length) selected = links.isEmpty ? -1 : 0;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('servers', links);
-    setState(() {});
-    Navigator.pop(c);
-    showServers();
-  }),
-]), onTap: () async { if (isConnected) await v2ray.stopV2Ray(); setState(() { selected = i; isConnected = false; statusText = "VPN Terputus"; }); Navigator.pop(context); });
-      }),
-      if (links.isEmpty) Text("Belum ada config, import dulu"),
-    ])));
-  }
+void showServers() {
+  showModalBottomSheet(context: context, builder: (c) {
+    return Container(padding: EdgeInsets.all(16), child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text("Pilih Server ", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        SizedBox(height: 10),
+        ...List.generate(links.length, (i) {
+          String name = "Config ${i+1}";
+          try { name = V2ray.parseFromURL(links[i]).remarks; } catch (_) {}
+          return ListTile(
+            leading: Icon(Icons.public),
+            title: Text(name),
+            trailing: selected == i ? Icon(Icons.check, color: Colors.green) : Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.pop(context);
+              showServerDetail(i);
+            },
+          );
+        }),
+        if (links.isEmpty) Text("Belum ada config, tambah dulu"),
+      ],
+    ));
+  });
+}
+
+void showServerDetail(int i) {
+  String name = "Config ${i+1}";
+  try { name = V2ray.parseFromURL(links[i]).remarks; } catch (_) {}
+  showModalBottomSheet(context: context, builder: (c) {
+    return Container(padding: EdgeInsets.all(20), child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        SizedBox(height: 20),
+        SizedBox(width: double.infinity, child: ElevatedButton(
+          onPressed: () async {
+            if (isConnected) await v2ray.stopV2Ray();
+            selected = i;
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setStringList('servers', links);
+            setState(() {});
+            Navigator.pop(context);
+          },
+          child: Text(selected == i ? 'Server ini sudah dipilih' : 'Pilih Server ini'),
+        )),
+        SizedBox(height: 10),
+        SizedBox(width: double.infinity, child: TextButton(
+          onPressed: () {
+            showDialog(context: context, builder: (_) => AlertDialog(
+              title: Text('Hapus Server ini?'),
+              content: Text('Config $name akan ikut terhapus.'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(context), child: Text('Batal')),
+                TextButton(onPressed: () async {
+                  if (isConnected) await v2ray.stopV2Ray();
+                  links.removeAt(i);
+                  if (selected >= links.length) selected = links.isEmpty ? -1 : 0;
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setStringList('servers', links);
+                  setState(() {});
+                  Navigator.pop(context);
+                  Navigator.pop(context);
+                  showServers();
+                }, child: Text('Hapus', style: TextStyle(color: Colors.red))),
+              ],
+            ));
+          },
+          child: Text('Hapus Server', style: TextStyle(color: Colors.red)),
+        )),
+      ],
+    ));
+  });
+}
 
   @override
     String _formatSpeed(dynamic v) {
