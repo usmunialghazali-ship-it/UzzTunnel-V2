@@ -50,21 +50,10 @@ Future<void> checkPing() async {
 }
   String get currentLink => links.isEmpty ? "" : links[selected];
   String get currentName {
-    if (currentLink.isEmpty) return "Belum ada config";
-    try {
-      var p = V2ray.parseFromURL(currentLink);
-      return p.remark.isNotEmpty ? p.remark : "Config ${selected+1}";
-    } catch (_) {
-      // VMESS base64 manual
-      if (currentLink.startsWith("vmess://")) {
-        try {
-          var j = jsonDecode(utf8.decode(base64Decode(currentLink.replaceAll("vmess://", ""))));
-          return j['ps'] ?? "VMESS";
-        } catch (_) {}
-      }
-      return "Config ${selected+1}";
-    }
+  if (currentLink.isEmpty) return "Belum ada config";
+  return _getName(currentLink, selected);
   }
+  
   String get currentInfo {
     if (currentLink.isEmpty) return "Import config dulu";
     try {
