@@ -235,7 +235,7 @@ void showServerDetail(int i) {
   String name = "Config ${i+1}";
   try { if (links[i].contains('#')) name = Uri.decodeComponent(links[i].split('#').last); } catch (_) {}
   showModalBottomSheet(context: context, builder: (c) {
-    return Container(padding: EdgeInsets.fromLTRB(16, 16, 16, 80), child:
+    return Container(padding: EdgeInsets.fromLTRB(16, 16, 16, 80), child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
