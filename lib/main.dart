@@ -201,8 +201,7 @@ void showServers() {
         Text("Pilih Server ", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         SizedBox(height: 10),
         ...List.generate(links.length, (i) {
-          String name = "Config ${i+1}";
-          try { if (links[i].contains('#')) name = Uri.decodeComponent(links[i].split('#').last); } catch (_) {}
+          String name = _getName(links[i], i);
           return ListTile(
             leading: Icon(Icons.public),
             title: Text(name),
@@ -220,7 +219,21 @@ void showServers() {
   });
 }
 
-void showServerDetail(int i) {
+String _getName(String link, int i) {
+  try {
+    if (link.startsWith('vmess://')) {
+      var b64 = link.substring(8);
+      while (b64.length % 4 != 0) b64 += '=';
+      var jsonStr = utf8.decode(base64.decode(b64));
+      var ps = jsonDecode(jsonStr)['ps'];
+      if (ps != null && ps.toString().isNotEmpty) return ps.toString();
+    }
+    if (link.contains('#')) return Uri.decodeComponent(link.split('#').last);
+  } catch (_) {}
+  return "Config ${i + 1}";
+}
+  
+  void showServerDetail(int i) {
 String name = _getName(links[i], i);
   showModalBottomSheet(context: context, builder: (c) {
     return Container(padding: EdgeInsets.fromLTRB(16, 16, 16, 80), child: Column(
