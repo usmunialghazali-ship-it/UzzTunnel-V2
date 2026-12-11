@@ -208,7 +208,6 @@ void showServers() {
   return Container(padding: EdgeInsets.fromLTRB(16, 16, 16, 60),
                     child: Column(
     mainAxisSize: MainAxisSize.min,
-      mainAxisSize: MainAxisSize.min,
       children: [
         Text("Pilih Server ", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         SizedBox(height: 10),
