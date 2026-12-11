@@ -232,8 +232,7 @@ void showServers() {
 }
 
 void showServerDetail(int i) {
-  String name = "Config ${i+1}";
-  try { if (links[i].contains('#')) name = Uri.decodeComponent(links[i].split('#').last); } catch (_) {}
+String name = _getName(links[i], i);
   showModalBottomSheet(context: context, builder: (c) {
     return Container(padding: EdgeInsets.fromLTRB(16, 16, 16, 80), child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -245,8 +244,7 @@ void showServerDetail(int i) {
           onPressed: () async {
             if (isConnected) await v2ray.stopV2Ray();
             selected = i;
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.setStringList('servers', links);
+            String name = _getName(links[i], i);
             setState(() {});
             Navigator.pop(context);
           },
