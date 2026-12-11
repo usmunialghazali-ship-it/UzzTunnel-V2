@@ -205,7 +205,9 @@ if (currentLink.startsWith("vmess://")) {
                        
 void showServers() {
   showModalBottomSheet(context: context, builder: (c) {
-    EdgeInsets.fromLTRB(16, 16, 16, 60),
+  return Container(padding: EdgeInsets.fromLTRB(16, 16, 16, 60),
+                    child: Column(
+    mainAxisSize: MainAxisSize.min,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text("Pilih Server ", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
