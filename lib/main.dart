@@ -212,7 +212,7 @@ void showServers() {
         SizedBox(height: 10),
         ...List.generate(links.length, (i) {
           String name = "Config ${i+1}";
-          try { name = V2ray.parseFromURL(links[i]).remarks; } catch (_) {}
+          try { if (links[i].contains('#')) name = Uri.decodeComponent(links[i].split('#').last); } catch (_) {}
           return ListTile(
             leading: Icon(Icons.public),
             title: Text(name),
@@ -231,7 +231,7 @@ void showServers() {
 
 void showServerDetail(int i) {
   String name = "Config ${i+1}";
-  try { name = V2ray.parseFromURL(links[i]).remarks; } catch (_) {}
+  try { if (links[i].contains('#')) name = Uri.decodeComponent(links[i].split('#').last); } catch (_) {}
   showModalBottomSheet(context: context, builder: (c) {
     return Container(padding: EdgeInsets.all(20), child: Column(
       mainAxisSize: MainAxisSize.min,
