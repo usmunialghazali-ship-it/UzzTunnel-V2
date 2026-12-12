@@ -353,11 +353,45 @@ SizedBox(height: 10),
       ));
                     }
   Widget _stat(String l, String v) => Column(children: [Text(v, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), Text(l, style: TextStyle(color: Colors.grey, fontSize: 12))]);
-    void importConfig() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Fitur Import belum aktif')),
-    );
-  }
+    void _importConfig() {
+  final ctrl = TextEditingController();
+  showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: const Text('Import Config'),
+      content: TextField(
+        controller: ctrl,
+        maxLines: 5,
+        decoration: const InputDecoration(
+          hintText: 'Paste link vmess:// / vless:// / trojan:// di sini',
+          border: OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+        ElevatedButton(
+          onPressed: () async {
+            final link = ctrl.text.trim();
+            if (link.isEmpty) return;
+            Navigator.pop(context);
+            links.add(link);
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setStringList('servers', links);
+            setState(() {
+              currentIndex = links.length - 1;
+              currentName = _getName(link, currentIndex);
+            });
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Ditambah: $currentName')),
+            );
+          },
+          child: const Text('Tambah'),
+        ),
+      ],
+    ),
+  );
+    }
 
 }
 
