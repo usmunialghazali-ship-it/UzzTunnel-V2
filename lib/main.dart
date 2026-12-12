@@ -377,14 +377,13 @@ SizedBox(height: 10),
             Navigator.pop(context);
             links.add(link);
             final prefs = await SharedPreferences.getInstance();
-            await prefs.setStringList('servers', links);
+            await prefs.setStringList('uzz_links', links);
             setState(() {
-              currentIndex = links.length - 1;
-              currentName = _getName(link, currentIndex);
+              selected = links.length - 1;
             });
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Ditambah: $currentName')),
+              SnackBar(content: Text('Ditambah: ${_getName(link, selected)}')),
             );
           },
           child: const Text('Tambah'),
