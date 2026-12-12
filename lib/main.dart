@@ -70,22 +70,55 @@ Future<void> checkPing() async {
   if (isConnected) checkPing();
 });
     v2ray = V2ray(onStatusChanged: (status) {
-      // status.state : connected / disconnected / connecting
-      print("V2Ray status: ${status.state} up:${status.upload} down:${status.download} dur:${status.duration}");
-      if (!mounted) return;
-      setState(() {
-        if (_sengajaMati && status.state.toString().toLowerCase().contains('connect')) return;
-        String s = status.state.toString().toLowerCase();
-isConnected = s.contains("connected") && !s.contains("disconnected");
-isConnecting = s.contains("connecting");
-        if (isConnected) {
-          statusText = "VPN Terhubung";
-          downText = status.download.toString();
-upText = status.upload.toString();
-        } else if (isConnecting) {
-          statusText = "Menghubungkan...";
-        } else {
-          statusText = "VPN Terputus";
+  if (!mounted) return;
+  String s = status.state.toString().toLowerCase();
+  bool nowConnected = s.contains("connected") && !s.contains("disconnected");
+  bool nowConnecting = s.contains("connecting");
+
+  if (_sengajaMati && !nowConnected && !nowConnecting) {
+    setState(() {
+      isConnected = false;
+      isConnecting = false;
+      statusText = "VPN Terputus";
+      downText = "0 B/s";
+      upText = "0 B/s";
+    });
+    return;
+  }
+
+  if (nowConnected) {
+    setState(() {
+      isConnected = true;
+      isConnecting = false;
+      statusText = "VPN Terhubung";
+      downText = status.download.toString();
+      upText = status.upload.toString();
+    });
+    return;
+  }
+
+  if (nowConnecting) {
+    setState(() {
+      isConnecting = true;
+      statusText = "Menghubungkan...";
+    });
+    return;
+  }
+
+  // Kalau disconnected dadakan pas pindah aplikasi, JANGAN langsung matiin
+  // Biarin tombol tetap nyala, tunggu status connected lagi
+  if (!nowConnected && isConnected && !_sengajaMati) {
+    return;
+  }
+
+  setState(() {
+    isConnected = false;
+    isConnecting = false;
+    statusText = "VPN Terputus";
+    downText = "0 B/s";
+    upText = "0 B/s";
+  });
+});
           downText = "0 B/s"; upText = "0 B/s";
         }
       });
