@@ -265,7 +265,7 @@ String name = _getName(links[i], i);
                   links.removeAt(i);
                   if (selected >= links.length) selected = links.isEmpty ? -1 : 0;
                   final prefs = await SharedPreferences.getInstance();
-                  await prefs.setStringList('servers', links);
+                  await prefs.setStringList('uzz_links', links);
                   setState(() {});
                   Navigator.pop(context);
                   Navigator.pop(context);
