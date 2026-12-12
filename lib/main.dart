@@ -119,10 +119,7 @@ Future<void> checkPing() async {
     upText = "0 B/s";
   });
 });
-          downText = "0 B/s"; upText = "0 B/s";
-        }
-      });
-    });
+    
     _init();
   }
 
