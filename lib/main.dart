@@ -206,7 +206,7 @@ void showServers() {
           return ListTile(
             leading: Icon(Icons.public),
             title: Text(name),
-            trailing: selected == i ? Icon(Icons.check, color: Color(0xFF0E7D32) : Icon(Icons.chevron_right),
+            trailing: selected == i ? Icon(Icons.check, color: Colors.green : Icon(Icons.chevron_right),
             onTap: () {
               Navigator.pop(context);
               showServerDetail(i);
@@ -336,7 +336,7 @@ String name = _getName(links[i], i);
         icon: Icon(Icons.storage, color: Colors.white),
         label: Text('Server'),
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.orange,
+          backgroundColor: Color(0xFF0E7D32),
           foregroundColor: Colors.white,
         ),
       ),
