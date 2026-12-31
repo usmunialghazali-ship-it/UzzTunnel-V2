@@ -317,8 +317,8 @@ String name = _getName(links[i], i);
         onPressed: () {
            showImport();
         },
-        icon: Icon(Icons.download, color: Colors.white),
-        label: Text('Import'),
+        icon: Icon(Icons.download, color: Colors.white, size: 28),
+label: Text('Import', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
         style: ElevatedButton.styleFrom(
           backgroundColor: Color(0xFF0E7D32),
           foregroundColor: Colors.white,
@@ -327,14 +327,14 @@ String name = _getName(links[i], i);
     ),
     SizedBox(width: 10),
     SizedBox(
-      width: 140,
-      height: 48,
+      width: 150,
+height: 54,
       child: ElevatedButton.icon(
         onPressed: () {
           showServers();
         },
-        icon: Icon(Icons.storage, color: Colors.white),
-        label: Text('Server'),
+        icon: Icon(Icons.storage, color: Colors.white, size: 28),
+label: Text('Server', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
         style: ElevatedButton.styleFrom(
           backgroundColor: Color(0xFF0E7D32),
           foregroundColor: Colors.white,
