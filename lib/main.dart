@@ -206,7 +206,7 @@ void showServers() {
           return ListTile(
             leading: Icon(Icons.public),
             title: Text(name),
-            trailing: selected == i ? Icon(Icons.check, color: Colors.green : Icon(Icons.chevron_right),
+            trailing: selected == i ? Icon(Icons.check, color: Colors.green) : null,
             onTap: () {
               Navigator.pop(context);
               showServerDetail(i);
