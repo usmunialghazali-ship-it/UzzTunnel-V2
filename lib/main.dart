@@ -311,8 +311,8 @@ String name = _getName(links[i], i);
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     SizedBox(
-      width: 140,
-      height: 48,
+      width: 150,
+      height: 54,
       child: ElevatedButton.icon(
         onPressed: () {
            showImport();
@@ -320,7 +320,9 @@ String name = _getName(links[i], i);
         icon: Icon(Icons.download, color: Colors.white, size: 28),
 label: Text('Import', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
         style: ElevatedButton.styleFrom(
-          backgroundColor: Color(0xFF0E7D32),
+          backgroundColor: Colors.black,
+elevation: 0,
+shadowColor: Colors.transparent,
           foregroundColor: Colors.white,
         ),
       ),
